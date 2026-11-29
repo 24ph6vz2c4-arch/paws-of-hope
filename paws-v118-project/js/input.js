@@ -1,0 +1,4 @@
+
+function guardGameZoom(e){if(!e.cancelable)return;const target=e.target; if(!target?.closest?.('#world,#panel,#startScreen'))return;if(target.closest('input,textarea,select'))return;if(e.type.startsWith('gesture')||(e.touches&&e.touches.length>1))e.preventDefault();}
+for(const type of ['touchstart','touchmove','gesturestart','gesturechange','gestureend'])document.addEventListener(type,guardGameZoom,{capture:true,passive:false});
+localize(document.body);const languagePicker=document.getElementById('languagePicker');languagePicker.value=lang;languagePicker.addEventListener('change',()=>{try{localStorage.setItem(languageKey,languagePicker.value);const url=new URL(parent.location.href);url.searchParams.delete('lang');parent.location.href=url.href}catch{const url=new URL(parent.location.href);url.searchParams.set('lang',languagePicker.value);parent.location.href=url.href}});
