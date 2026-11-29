@@ -2,3 +2,8 @@ bark.mp3 — _natiKatz — CC0 — https://freesound.org/people/_natiKatz/sounds
 sniff.mp3 — Primitv094 — CC0 — https://freesound.org/people/Primitv094/sounds/784915/
 whine.mp3 — DaniloSFX — CC0 — https://freesound.org/people/DaniloSFX/sounds/672738/
 breath.mp3 — keweldog — CC0 — https://freesound.org/people/keweldog/sounds/181767/
+
+Shelter bark recordings (cropped, faded, normalized and pitch-adjusted):
+Small Alert Bark001 — LittleBigSounds — https://freesound.org/s/163459/ — CC0.
+A dog barking (close recording) — felix.blume — https://freesound.org/s/199261/ — CC0.
+Excerpts from ESC-10, curated by Karol J. Piczak (CC BY 3.0), https://github.com/karolpiczak/ESC-50 and https://creativecommons.org/licenses/by/3.0/
