@@ -62,11 +62,18 @@
       ids.add(r.id);last=r.day;return true;
     });
   }
+  function direction(from,to,angle){
+    const dx=to.x-from.x,dz=to.z-from.z,distance=Math.hypot(dx,dz);
+    const x=dx*Math.cos(angle)-dz*Math.sin(angle),y=dx*Math.sin(angle)+dz*Math.cos(angle);
+    const arrows=['↑','↗','→','↘','↓','↙','←','↖'];
+    const sector=(Math.round(Math.atan2(x,-y)/(Math.PI/4))+8)%8;
+    return {distance,arrow:arrows[sector],near:distance<2.25};
+  }
   function valid(s){
     if(!validAlbum(s))return false;
     if(s.foodStock!==undefined&&(!Number.isSafeInteger(s.foodStock)||s.foodStock<0||s.foodStock>30))return false;
     return s.goals===undefined || (!!s.goals&&typeof s.goals==='object'&&!Array.isArray(s.goals)&&
       Object.entries(s.goals).every(([key,day])=>own(goals,key)&&Number.isSafeInteger(day)&&day>=1&&day<=s.day));
   }
-  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost,readiness,ready,recordAdoption,validAlbum});
+  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost,readiness,ready,recordAdoption,validAlbum,direction});
 })();

@@ -2,7 +2,7 @@ name: Paws of Hope browser regression
 on:
   push:
     branches:
-      - 'development/v1.37'
+      - 'development/v1.38'
 permissions:
   contents: read
 jobs:

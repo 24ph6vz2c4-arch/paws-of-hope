@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.38 — Find a Resident (development)
+
+- Locate every resident, not only Bruno.
+- Live camera-relative arrow and distance to the resident; no teleportation.
+- Dismissal, save replacement, adoption and menu transitions clear stale markers.
+
 ## 1.37 — Happy Tails Album (development)
 
 - Keep up to 30 most recent in-game adoption records, including Bruno if adopted.

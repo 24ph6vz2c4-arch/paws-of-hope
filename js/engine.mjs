@@ -344,7 +344,17 @@ function labelWeather(){const el=E('weatherMode');if(!el)return;el.textContent=[
 E('lightMode').onclick=()=>{lightMode=(lightMode+1)%3;try{localStorage.setItem('paws-light-mode',String(lightMode))}catch{}labelLight()};const weatherBtn=E('weatherMode');if(weatherBtn)weatherBtn.onclick=()=>{weatherMode=(weatherMode+1)%3;try{localStorage.setItem('paws-weather-mode',String(weatherMode))}catch{}labelWeather()};labelLight();labelWeather();applyAtmosphere(0);
 const strip=E('careStrip');strip.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(nearest===null)return;selected=nearest;care(b.dataset.care)});let quickState='';function updateQuick(n){let d=n,show=!!d&&E('panel').hidden;if(!show){strip.hidden=true;quickState='';return}let v=[d.id,s.time,s.money,PawsManagement.stock(s),d.food,d.water,d.clean,d.trust,d.health,d.comfort,d.vet].join(':');if(v===quickState&&!strip.hidden)return;quickState=v;strip.hidden=false;E('careTitle').textContent=name(d)+' · '+tr('Opieka');E('quickComfort').hidden=!special(d);strip.querySelectorAll('button').forEach(b=>{let k=b.dataset.care,a=acts[k];if(k==='pet')b.textContent=isBruno(d)?storyText('🪑 Posiedź obok','🪑 Sit nearby'):tr('♥ Głaskaj');if(k==='feed')b.textContent=feedLabel();b.disabled=s.time<1||!canPayCare(k)||(d[a[1]]>=(k==='vet'&&special(d)?75:100)&&(k!=='vet'||d.vet))})}E('interact').onclick=()=>{if(nearest!==null){select(nearest);E('panel').hidden=false;E('dogCard').scrollIntoView({block:'start'})}else say('Podejdź do psa. Bramki otwierają się automatycznie.')};const bubbles=new Map(),labelVec=new T.Vector3();let lastNeeds=-Infinity;function updateBubbles(ms){if(ms-lastNeeds<100)return;lastNeeds=ms;const layer=E('needLayer');for(let [id,el] of bubbles)if(!s.dogs.some(d=>d.id===id)){el.remove();bubbles.delete(id)}for(let d of s.dogs){let m=models.get(d.id),n=activeNeeds(d)[0],el=bubbles.get(d.id);if(!el){el=document.createElement('div');el.className='needBubble';layer.append(el);bubbles.set(d.id,el)}if(!n||!m||!E('panel').hidden){el.hidden=true;continue}labelVec.copy(m.g.position);labelVec.y+=1.55;labelVec.project(cam);let x=(labelVec.x+1)*lastW/2,y=(1-labelVec.y)*lastH/2;if(labelVec.z< -1||labelVec.z>1||x<40||x>lastW-40||y<150||y>lastH-45){el.hidden=true;continue}el.hidden=false;let txt=n.icon+' '+tr(n.label);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('urgent',n.level===2);el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-100%)';}}
 let visit=null, guide=null;
- const stand=E('standUp'), pin=E('gardenPin');
+ const stand=E('standUp'), pin=E('gardenPin'), residentGuide=E('residentGuide');
+ function stopGuide(){guide=null;pin.hidden=true;residentGuide.hidden=true;}
+ E('guideCancel').onclick=stopGuide;
+ function startGuide(d,pan=false){
+   if(!d)return;
+   leaveSeat();guide={id:d.id,start:performance.now(),pan};E('panel').hidden=true;resetInput();
+   pin.textContent='🐾 '+name(d);
+   E('guideCancel').setAttribute('aria-label',storyText('Zakończ wskazywanie psa','Stop locating dog'));
+ }
+ document.addEventListener('paws-find-resident',e=>startGuide(s.dogs.find(d=>d.id===e.detail.id)));
+
  function leaveSeat(){if(visit){const model=models.get(visit.id);if(model)model.quietPose=null;}visit=null;stand.hidden=true;player.position.y=0;player.rotation.x=0;}
  startQuietVisit=d=>{
    if(visit)return;
@@ -355,14 +365,27 @@ let visit=null, guide=null;
    stand.textContent=storyText('Wstań','Stand up');
  };
  stand.onclick=leaveSeat;
- document.addEventListener('paws-menu',()=>{leaveSeat();guide=null;pin.hidden=true;});
- document.addEventListener('paws-replace-save',()=>{leaveSeat();guide=null;pin.hidden=true;playerAction=null;for(const b of bowls.values()){b.careToken=(b.careToken||0)+1;b.content.visible=false;b.group.visible=false;}for(const m of models.values()){m.motion=null;m.action=null;m.until=0;m.bounce=0;m.atBowl=false;m.bowl=null;m.expression=null;m.careTrust=undefined;}});
- showBruno=d=>{leaveSeat();guide={id:d.id,start:performance.now()};E('panel').hidden=true;resetInput();say(storyText('Bruno czeka w ogrodzie opieki.','Bruno is in the care garden.'));};
+ document.addEventListener('paws-menu',()=>{leaveSeat();stopGuide();});
+ document.addEventListener('paws-replace-save',()=>{leaveSeat();stopGuide();playerAction=null;for(const b of bowls.values()){b.careToken=(b.careToken||0)+1;b.content.visible=false;b.group.visible=false;}for(const m of models.values()){m.motion=null;m.action=null;m.until=0;m.bounce=0;m.atBowl=false;m.bowl=null;m.expression=null;m.careTrust=undefined;}});
+ showBruno=d=>{startGuide(d,true);say(storyText('Bruno czeka w ogrodzie opieki.','Bruno is in the care garden.'));};
  function visitFrame(dt,ms){
-   if(guide){const d=s.dogs.find(x=>x.id===guide.id);if(!d||ms-guide.start>45000||inMenu){guide=null;pin.hidden=true;}
-   else{const loc=spot(d);if(ms-guide.start<2200){follow.lerp(new T.Vector3(loc.x,0,loc.z),1-Math.exp(-dt*10));view();}
-     cam.updateMatrixWorld();const v=new T.Vector3(loc.x,1.65,loc.z).project(cam);pin.hidden=!E('panel').hidden||v.z>1||v.z< -1;
-     pin.style.left=Math.max(6,Math.min(lastW-90,(v.x+1)*lastW/2-36))+'px';pin.style.top=Math.max(100,Math.min(lastH-110,(1-v.y)*lastH/2))+'px';}}
+   if(guide){
+     const d=s.dogs.find(x=>x.id===guide.id);
+     if(!d||ms-guide.start>45000||inMenu){stopGuide();}
+     else {
+       const loc=models.get(d.id)?.g.position||spot(d);
+       if(guide.pan&&ms-guide.start<2200){follow.lerp(new T.Vector3(loc.x,0,loc.z),1-Math.exp(-dt*10));view();}
+       cam.updateMatrixWorld();const v=new T.Vector3(loc.x,1.65,loc.z).project(cam);
+       const showing=E('panel').hidden;
+       pin.hidden=!showing||v.z>1||v.z< -1;
+       pin.style.left=Math.max(6,Math.min(lastW-90,(v.x+1)*lastW/2-36))+'px';
+       pin.style.top=Math.max(100,Math.min(lastH-110,(1-v.y)*lastH/2))+'px';
+       residentGuide.hidden=!showing;
+       const way=PawsManagement.direction(player.position,loc,angle);
+       const label=name(d)+' · '+(way.near?storyText('W pobliżu','Nearby'):way.arrow+' '+Math.round(way.distance)+storyText(' m w grze',' m in game'));
+       if(E('guideText').textContent!==label)E('guideText').textContent=label;
+     }
+   }
    if(!visit)return;
    const d=s.dogs.find(x=>x.id===visit.id),m=models.get(visit.id);
    if(!d||!m||!E('panel').hidden){leaveSeat();return;}

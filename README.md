@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.37 (Happy Tails Album).** Based on 1.36 Adoption Readiness.
+**Development build: 1.38 (Find a Resident).** Based on 1.37 Happy Tails Album.
 
 ## Run
 
@@ -90,3 +90,7 @@ The dog card now explains every existing adoption readiness requirement, includi
 ## Happy Tails Album (1.37)
 
 A local, bounded album records real in-game adoptions from this version onwards, including the resident’s breed, adoption day and length of stay. Older lifetime adoption totals are preserved rather than inventing missing records. The album is fictional game progress, not real-world reports.
+
+## Find a Resident (1.38)
+
+Find any resident from its dog card. A named marker and camera-relative direction/distance guide the keeper through the 3D world without teleporting or changing progress. The guide is cancellable and clears when the target disappears or the save changes.

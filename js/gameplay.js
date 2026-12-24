@@ -312,7 +312,9 @@ function renderAdoptionPlan(d){
   }
   details.append(summary,list);
   if(d.forever){const note=document.createElement('p');note.className='muted';note.textContent=storyText('Stała opieka to również dobry dom.','Permanent care is also a good home.');details.append(note)}
-  E('detail').querySelector('.buttons')?.before(details);
+  const find=document.createElement('button');find.id='locateDog';find.type='button';find.textContent=storyText('📍 Pokaż psa w świecie','📍 Find dog in world');
+  find.onclick=()=>document.dispatchEvent(new CustomEvent('paws-find-resident',{detail:{id:d.id}}));
+  E('detail').querySelector('.buttons')?.before(find,details);
 }
 function renderAlbum(){
   E('albumTitle').textContent=storyText('Album adopcji','Adoption album');

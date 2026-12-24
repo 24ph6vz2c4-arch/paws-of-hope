@@ -386,6 +386,16 @@ def run(browser,base,mobile):
     assert after_adoption['adoptionLog'][-1]['id']==adopted_dog['id']
     expect(frame.locator(f'#albumList [data-adopted-id="{adopted_dog["id"]}"]')).to_be_visible()
     log(f'[{profile}] PASS adoption album records actual in-game adoption')
+    # Find the selected resident in the live world and cancel without changing progress.
+    before_guide=save(page)
+    frame.locator('#locateDog').click()
+    expect(frame.locator('#panel')).to_be_hidden()
+    expect(frame.locator('#residentGuide')).to_be_visible(timeout=30000)
+    expect(frame.locator('#guideText')).to_contain_text('Tobi')
+    frame.locator('#guideCancel').click()
+    expect(frame.locator('#residentGuide')).to_be_hidden()
+    assert save(page)==before_guide
+    log(f'[{profile}] PASS live resident locator, cancellation and unchanged progress')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

@@ -43,3 +43,12 @@ test('adoption album preserves facts and validates records',()=>{
  assert.equal(M.validAlbum({...s,dogs:[d]}),false);assert.equal(M.validAlbum({...s,adopted:0}),false);
  assert.equal(M.validAlbum({...s,adoptionLog:[{...s.adoptionLog[0],day:6}]}),false);
 });
+
+test('resident directions follow camera axes and use actual distance',()=>{
+ const from={x:0,z:0};
+ assert.equal(M.direction(from,{x:0,z:-5},0).arrow,'↑');
+ assert.equal(M.direction(from,{x:5,z:0},0).arrow,'→');
+ assert.equal(M.direction(from,{x:5,z:0},Math.PI/2).arrow,'↓');
+ assert.equal(M.direction(from,{x:1,z:1},0).near,true);
+ assert.equal(M.direction(from,{x:3,z:4},0).distance,5);
+});
