@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.32 (Shelter Operations).** Based on 1.31 Comfort & Enrichment.
+**Development build: 1.33 (Care Overview).** Based on 1.32 Shelter Operations.
 
 ## Run
 
@@ -70,3 +70,7 @@ Optional investments: comfort bedding (65 virtual zł, 1 time point) reduces dai
 ## Shelter Operations (1.32)
 
 See a live forecast for the next morning, including virtual support, adoption bonus, facility and resident costs, emergency aid and available time. The previous seven morning settlements survive reload. A care coordinator costs 100 virtual zł and 2 time points to hire, then 6 zł per day for 2 more time points each morning. This report is not a full transaction ledger; it covers the morning settlement only.
+
+## Care Overview (1.33)
+
+Resident filtering by urgent needs or care-garden residency with per-dog need counts and accessible selected-state feedback. The filter is a temporary view only: it never changes the save or pets’ needs.

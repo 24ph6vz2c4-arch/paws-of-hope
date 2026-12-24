@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.33 — Care Overview (development)
+
+- Filter the resident roster by urgent care or care garden; show per-dog need counts.
+- Urgent view sorts by priority, preserving the existing admission order in the full list.
+- Accessible selection feedback; changing the filter never changes saved progress.
+
 ## 1.32 — Shelter Operations (development)
 
 - Live next-morning budget and time forecast, with up to seven previous settlements.

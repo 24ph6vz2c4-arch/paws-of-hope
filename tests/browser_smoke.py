@@ -324,6 +324,27 @@ def run(browser,base,mobile):
     expect(frame.locator('#financeHistory summary')).to_be_visible()
     assert save(page)==settled
     log(f'[{profile}] PASS staff purchase, accurate forecast, recurring wages and saved morning reports')
+    # Roster is a presentation-only view with urgent and care-garden filters.
+    current=save(page)
+    for d in current['dogs']: d.update(food=90,water=90,clean=90,health=90,trust=90,comfort=90,vet=True)
+    current['dogs'][0].update(water=10,senior=True)
+    current['dogs'][1].update(food=20,water=10)
+    page.evaluate("({key,state})=>localStorage.setItem(key,JSON.stringify(state))",{'key':SAVE,'state':current})
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    frame.locator('#continueGame').click()
+    frame.locator('#manage').click()
+    frame.locator('#dogFilter').select_option('urgent')
+    expect(frame.locator('#dogs button')).to_have_count(2)
+    assert frame.locator('#dogs button').first.get_attribute('data-id')==str(current['dogs'][1]['id'])
+    frame.locator('#dogFilter').select_option('special')
+    expect(frame.locator('#dogs button')).to_have_count(1)
+    frame.locator('#dogFilter').select_option('all')
+    expect(frame.locator('#dogs button')).to_have_count(8)
+    expect(frame.locator('#dogs button[aria-pressed="true"]')).to_have_count(1)
+    assert save(page)==current
+    log(f'[{profile}] PASS urgent and garden roster filters, prioritization and unchanged save')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]
