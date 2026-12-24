@@ -73,7 +73,12 @@ def run(browser,base,mobile):
     assert frame.locator('#lightMode').inner_text()!=before
     frame.locator('#left').click()
     frame.locator('#resetView').click()
-    if mobile: expect(frame.locator('#joystick')).to_be_visible()
+    if mobile:
+        expect(frame.locator('#joystick')).to_be_visible()
+        camera=frame.locator('.camera').bounding_box()
+        joystick=frame.locator('#joystick').bounding_box()
+        assert camera and joystick and camera['y']+camera['height'] <= joystick['y'], (camera,joystick)
+        log(f'[{profile}] PASS camera and joystick touch targets do not overlap')
     log(f'[{profile}] PASS Scooby interaction, camera, light/weather, screen controls')
     frame.locator('#manage').click()
     expect(frame.locator('#panel')).to_be_visible()
