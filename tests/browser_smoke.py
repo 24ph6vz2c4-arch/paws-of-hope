@@ -235,42 +235,72 @@ def run(browser,base,mobile):
         expect(frame.locator('#dogActivity')).to_contain_text('Szuka wody',timeout=30000)
         assert save(page)==state
         log(f'[{profile}] PASS thirsty dog seeks water, fragile dog rests, live card matches 3D behavior')
-        # Actual purchase, capacity guard, new homes and reload on a disposable save.
-        state=json.loads(json.dumps(initial))
-        state.update(money=500,time=20)
-        for d in state['dogs']: d['senior']=False
-        page.evaluate("({key,state})=>localStorage.setItem(key,JSON.stringify(state))",{'key':SAVE,'state':state})
-        page.reload(wait_until='domcontentloaded')
-        frame=page.frame_locator('#game')
-        expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
-        frame.locator('#continueGame').click()
-        frame.locator('#manage').click()
-        for _ in range(3): frame.locator('#rescue').click()
-        expect(frame.locator('#rescue')).to_be_disabled()
-        expect(frame.locator('#buildSummary')).to_contain_text('6 / 6')
-        previous=save(page)
-        frame.locator('#build-expansion').click()
-        expect(frame.locator('#build-expansion')).to_be_disabled()
-        expect(frame.locator('html')).to_have_attribute('data-kennel-expansion','built')
-        expanded=save(page)
-        assert expanded['money']==previous['money']-120 and expanded['time']==previous['time']-2
-        assert expanded['shelter']=={'expansion':True}
-        for _ in range(2): frame.locator('#rescue').click()
-        expect(frame.locator('#buildSummary')).to_contain_text('8 / 8')
-        expect(frame.locator('#rescue')).to_be_disabled()
-        expect(frame.locator('#rescueMobility')).to_be_disabled()
-        page.wait_for_function("""()=>{
-          const ds=document.querySelector('#game')?.contentWindow?.__testPawsScene?.dogs;
-          return ds?.filter(x=>x.id>=7&&x.z<-3).length===2;
-        }""",timeout=60000)
-        final_expanded=save(page)
-        page.reload(wait_until='domcontentloaded')
-        frame=page.frame_locator('#game')
-        expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
-        frame.locator('#continueGame').click()
-        expect(frame.locator('html')).to_have_attribute('data-kennel-expansion','built')
-        assert save(page)==final_expanded
-        log(f'[{profile}] PASS construction purchase, six/eight capacity, new physical kennel and persistence')
+    # Actual purchase, capacity guard, new homes and reload on a disposable save.
+    state=json.loads(json.dumps(initial))
+    state.update(money=500,time=20)
+    for d in state['dogs']: d['senior']=False
+    page.evaluate("({key,state})=>localStorage.setItem(key,JSON.stringify(state))",{'key':SAVE,'state':state})
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    frame.locator('#continueGame').click()
+    frame.locator('#manage').click()
+    for _ in range(3): frame.locator('#rescue').click()
+    expect(frame.locator('#rescue')).to_be_disabled()
+    expect(frame.locator('#buildSummary')).to_contain_text('6 / 6')
+    previous=save(page)
+    frame.locator('#build-expansion').click()
+    expect(frame.locator('#build-expansion')).to_be_disabled()
+    expect(frame.locator('html')).to_have_attribute('data-kennel-expansion','built')
+    expanded=save(page)
+    assert expanded['money']==previous['money']-120 and expanded['time']==previous['time']-2
+    assert expanded['shelter']=={'expansion':True}
+    for _ in range(2): frame.locator('#rescue').click()
+    expect(frame.locator('#buildSummary')).to_contain_text('8 / 8')
+    expect(frame.locator('#rescue')).to_be_disabled()
+    expect(frame.locator('#rescueMobility')).to_be_disabled()
+    page.wait_for_function("""()=>{
+      const ds=document.querySelector('#game')?.contentWindow?.__testPawsScene?.dogs;
+      return ds?.filter(x=>x.id>=7&&x.z<-3).length===2;
+    }""",timeout=60000)
+    final_expanded=save(page)
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    frame.locator('#continueGame').click()
+    expect(frame.locator('html')).to_have_attribute('data-kennel-expansion','built')
+    assert save(page)==final_expanded
+    log(f'[{profile}] PASS construction purchase, six/eight capacity, new physical kennel and persistence')
+    # Invest in bedding and enrichment; advance a real day to verify the benefit.
+    state=save(page)
+    state['dogs'][0].update(senior=True,comfort=70)
+    state.update(money=500,time=12)
+    page.evaluate("({key,state})=>localStorage.setItem(key,JSON.stringify(state))",{'key':SAVE,'state':state})
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    frame.locator('#continueGame').click()
+    frame.locator('#manage').click()
+    frame.locator('#build-beds').click()
+    frame.locator('#build-yard').click()
+    expect(frame.locator('#build-beds')).to_be_disabled()
+    expect(frame.locator('#build-yard')).to_be_disabled()
+    expect(frame.locator('html')).to_have_attribute('data-comfort-beds','built')
+    expect(frame.locator('html')).to_have_attribute('data-enrichment-yard','built')
+    invested=save(page)
+    assert invested['money']==355 and invested['time']==9
+    assert invested['shelter']=={'expansion':True,'beds':True,'yard':True}
+    frame.locator('#next').click()
+    assert save(page)['dogs'][0]['comfort']==63
+    saved_equipment=save(page)
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    frame.locator('#continueGame').click()
+    expect(frame.locator('html')).to_have_attribute('data-comfort-beds','built')
+    expect(frame.locator('html')).to_have_attribute('data-enrichment-yard','built')
+    assert save(page)==saved_equipment
+    log(f'[{profile}] PASS equipment cost, visible state, reduced comfort decay and persistence')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

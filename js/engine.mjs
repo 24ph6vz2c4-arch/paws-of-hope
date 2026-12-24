@@ -293,9 +293,39 @@ const expansion=construction(()=>{
     gardenStation(i,x,z);
   }
 });
+// Upgraded cushions are placed over the existing beds without blocking dog paths.
+function upgradedBed(x,z) {
+  box(1.16,.13,.69,0x467c78,x,.23,z);
+  ball(.34,0xb6d8d1,x,.34,z,scene,1.42,.25,.85);
+  box(.24,.03,.20,0xe9d2a4,x+.39,.315,z+.20);
+}
+const improvedBeds=construction(()=>{
+  for(const x of [-6,0,6])upgradedBed(x-1.55,.10);
+  for(let i=0;i<6;i++)upgradedBed(3.2+(i%3)*3.3-.69,7.8+Math.floor(i/3)*1.9+.51);
+});
+const improvedExpansionBeds=construction(()=>{
+  upgradedBed(-1.55,-6.7);
+  for(let i=6;i<8;i++)upgradedBed(-3+(i-6)*2.75-.69,9.91);
+});
+// Low, visual enrichment obstacles occupy a dedicated area away from the kennels.
+const enrichmentYard=construction(()=>{
+  const x=-9.5,z=7.65;
+  box(3.4,.045,2.4,0xdac6a0,x,.024,z);
+  const ramp=box(1.08,.12,.65,0x9b7752,x-.72,.37,z);ramp.rotation.z=.27;
+  box(.73,.14,.65,0x75988c,x+.15,.48,z);
+  const down=box(.95,.12,.65,0x9b7752,x+.91,.37,z);down.rotation.z=-.29;
+  for(const xx of [x-.1,x+.38])box(.13,.5,.5,0xa58c65,xx,.25,z);
+  obstacles.push([x-1.35,x+1.45,z-.4,z+.4]);
+  for(let i=0;i<3;i++){const xx=x-.95+i*.94;box(.075,.6,.075,0x547c77,xx,.3,z+.86);ball(.09,0xefbf63,xx,.61,z+.86);}
+  sign('PLAY',x,z-1.05,1.08).scale.set(.65,.65,1);
+});
 function syncConstruction(){
   const built=PawsShelter.has(s,'expansion');
   expansion(built);
+  const beds=PawsShelter.has(s,'beds'),yard=PawsShelter.has(s,'yard');
+  improvedBeds(beds);improvedExpansionBeds(beds&&built);enrichmentYard(yard);
+  document.documentElement.dataset.comfortBeds=beds?'built':'unbuilt';
+  document.documentElement.dataset.enrichmentYard=yard?'built':'unbuilt';
   document.documentElement.dataset.kennelExpansion=built?'built':'unbuilt';
 }
 document.addEventListener('update',syncConstruction);

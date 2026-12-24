@@ -40,3 +40,10 @@ test('expansion provides valid distinct north and garden homes',()=>{
   const a=S.home(s,s.dogs[6]),b=S.home(s,s.dogs[7]);
   assert.equal(a.key,'garden6');assert.equal(b.key,'garden7');assert.ok(b.x-a.x>2.4);
 });
+test('bedding and enrichment are independent, persistent and purchased once',()=>{
+  const s=game();assert.equal(S.comfortLoss(s),12);assert.equal(S.careBonus(s,'walk'),0);
+  assert.equal(S.purchase(s,'beds'),true);assert.equal(S.comfortLoss(s),7);assert.equal(S.careBonus(s,'walk'),0);
+  assert.equal(S.purchase(s,'yard'),true);assert.equal(S.careBonus(s,'walk'),5);
+  assert.equal(S.careBonus(s,'pet'),0);assert.deepEqual([s.money,s.time],[105,9]);
+  assert.equal(S.purchase(s,'yard'),false);assert.deepEqual(PawsSave.decode(PawsSave.encode(s)),s);
+});

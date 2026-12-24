@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31 — Comfort & Enrichment (development)
+
+- Purchase better bedding or a dedicated enrichment yard with visible scenery and lasting effects.
+- Special-resident comfort loss decreases from 12 to 7 per day with bedding; walks add 5 trust with the yard.
+- Existing behavior and costs are unchanged until an upgrade is purchased.
+
 ## 1.30 — Shelter Expansion (development)
 
 - Purchase a fourth kennel and two garden care stations with 120 virtual zł and 2 time points.

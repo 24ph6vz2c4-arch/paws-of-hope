@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.30 (Shelter Expansion).** Based on 1.29 Play & Bond.
+**Development build: 1.31 (Comfort & Enrichment).** Based on 1.30 Shelter Expansion.
 
 ## Run
 
@@ -62,3 +62,7 @@ The orange-ball action lets Scooby play fetch in an open area when he is close t
 ## Shelter Expansion (1.30)
 
 120 virtual zł and 2 time points unlock a fourth kennel and two garden stations, increasing total capacity from six to eight. Existing saves load without an upgrade. Export before downgrading: older builds cannot load more than six dogs.
+
+## Comfort & Enrichment (1.31)
+
+Optional investments: comfort bedding (65 virtual zł, 1 time point) reduces daily special-dog comfort loss to 7, and enrichment yard (80 virtual zł, 2 time points) adds 5 trust points to walks. Both have visible scenery and persist in saves. No changes without purchase.
