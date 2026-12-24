@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.35 — Food Supplies (development)
+
+- Bulk food supplies, 5 portions for 30 virtual zł and one time point, capped at 30.
+- All feeding controls, task cost estimates and save validation use shared stock rules.
+- Free care remains available when the budget is temporarily negative.
+
 ## 1.34 — Daily Care Goals (development)
 
 - Daily hydration and hygiene goals, each rewarding 10 virtual zł once per in-game day.

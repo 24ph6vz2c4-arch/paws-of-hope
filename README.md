@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.34 (Daily Care Goals).** Based on 1.33 Care Overview.
+**Development build: 1.35 (Food Supplies).** Based on 1.34 Daily Care Goals.
 
 ## Run
 
@@ -78,3 +78,7 @@ Resident filtering by urgent needs or care-garden residency with per-dog need co
 ## Daily Care Goals (1.34)
 
 Two optional daily virtual support goals reward hydration and hygiene across all current residents; each can be claimed once per in-game day. Empty shelters cannot claim rewards. Eco graphics use a lower render scale to reduce software-rendered and mobile load.
+
+## Food Supplies (1.35)
+
+Purchase five virtual food portions for 30 zł and one time point, up to 30 portions. Feeding consumes one portion instead of the usual 8 zł when in stock. Task estimates account for available portions; no new recurring cost.

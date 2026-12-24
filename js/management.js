@@ -16,9 +16,28 @@
     if(!g?.canClaim)return false;
     s.goals={...s.goals,[key]:s.day};s.money+=g.reward;return true;
   }
+  const stock=s=>s.foodStock??0;
+  const canBuyFood=s=>stock(s)<=25&&s.money>=30&&s.time>=1;
+  function buyFood(s){
+    if(!canBuyFood(s))return false;
+    s.foodStock=stock(s)+5;s.money-=30;s.time--;return true;
+  }
+  const actionCost=(s,key,base=0)=>key==='feed'&&stock(s)>0?0:base;
+  const canPay=(s,key,base=0)=>actionCost(s,key,base)===0||s.money>=actionCost(s,key,base);
+  function payForCare(s,key,base=0){
+    if(!canPay(s,key,base))return false;
+    if(key==='feed'&&stock(s)>0)s.foodStock=stock(s)-1;else s.money-=base;
+    return true;
+  }
+  function taskCost(s,tasks,baseCost){
+    let portions=stock(s),total=0;
+    for(const task of tasks){if(task.action==='feed'&&portions>0)portions--;else total+=baseCost(task.action);}
+    return total;
+  }
   function valid(s){
+    if(s.foodStock!==undefined&&(!Number.isSafeInteger(s.foodStock)||s.foodStock<0||s.foodStock>30))return false;
     return s.goals===undefined || (!!s.goals&&typeof s.goals==='object'&&!Array.isArray(s.goals)&&
       Object.entries(s.goals).every(([key,day])=>own(goals,key)&&Number.isSafeInteger(day)&&day>=1&&day<=s.day));
   }
-  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid});
+  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost});
 })();

@@ -355,6 +355,15 @@ def run(browser,base,mobile):
     assert save(page)['goals']['clean']==prior['day']
     assert save(page)['time']==prior['time']
     log(f'[{profile}] PASS daily care goal progress, eligibility and single reward')
+    # Buy bulk feed; the actual care UI reflects the inventory price.
+    before_stock=save(page)
+    frame.locator('#buyFood').click()
+    expect(frame.locator('#supplyLevel')).to_contain_text('5 / 30')
+    expect(frame.locator('#feed')).to_contain_text('magazynu')
+    stock_save=save(page)
+    assert stock_save['foodStock']==5 and stock_save['money']==before_stock['money']-30
+    assert stock_save['time']==before_stock['time']-1
+    log(f'[{profile}] PASS bulk food purchase, stock pricing and persisted quantity')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]
