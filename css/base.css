@@ -19,3 +19,5 @@ button,a,select{touch-action:manipulation}
 #resetView{font-size:19px;line-height:1;padding:6px 8px;min-width:40px}
 
 #buildOptions{display:grid;grid-template-columns:1fr;gap:8px}.build-option button{width:100%;text-align:left}.build-option p{margin:5px 0 8px}
+
+.finance-lines{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.92em}.finance-lines dt,.finance-lines dd{margin:0}.finance-lines dd{text-align:right;font-variant-numeric:tabular-nums}#financeHistory details{margin-top:12px}

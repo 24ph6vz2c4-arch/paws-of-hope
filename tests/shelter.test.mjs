@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../js/shelter.js');
+await import('../js/finance.js');
 await import('../js/save.js');
 import {homeBounds,decideDog} from '../js/dog-behavior.mjs';
 const S=globalThis.PawsShelter;

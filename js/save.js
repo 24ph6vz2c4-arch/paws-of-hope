@@ -21,7 +21,7 @@
     if (!object(s) || !integer(s.day,1) || !Number.isFinite(s.money) ||
         !integer(s.time) || !integer(s.adopted) || !integer(s.nextId,1) ||
         !optional(s.vol,bool) || !optional(s.fund,bool) ||
-        !Array.isArray(s.dogs) || !PawsShelter.valid(s) || s.dogs.length > PawsShelter.capacity(s)) return false;
+        !Array.isArray(s.dogs) || !PawsShelter.valid(s) || !PawsFinance.valid(s) || s.dogs.length > PawsShelter.capacity(s)) return false;
     const ids = new Set();
     for (const d of s.dogs) {
       if (!object(d) || !integer(d.id,1) || ids.has(d.id) || d.id >= s.nextId ||

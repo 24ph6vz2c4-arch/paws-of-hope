@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.31 (Comfort & Enrichment).** Based on 1.30 Shelter Expansion.
+**Development build: 1.32 (Shelter Operations).** Based on 1.31 Comfort & Enrichment.
 
 ## Run
 
@@ -66,3 +66,7 @@ The orange-ball action lets Scooby play fetch in an open area when he is close t
 ## Comfort & Enrichment (1.31)
 
 Optional investments: comfort bedding (65 virtual zł, 1 time point) reduces daily special-dog comfort loss to 7, and enrichment yard (80 virtual zł, 2 time points) adds 5 trust points to walks. Both have visible scenery and persist in saves. No changes without purchase.
+
+## Shelter Operations (1.32)
+
+See a live forecast for the next morning, including virtual support, adoption bonus, facility and resident costs, emergency aid and available time. The previous seven morning settlements survive reload. A care coordinator costs 100 virtual zł and 2 time points to hire, then 6 zł per day for 2 more time points each morning. This report is not a full transaction ledger; it covers the morning settlement only.

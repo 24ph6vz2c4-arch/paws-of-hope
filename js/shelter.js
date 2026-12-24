@@ -4,7 +4,8 @@
   const catalog=Object.freeze({
     expansion:Object.freeze({money:120,time:2,pl:'Rozbuduj schronisko',en:'Expand shelter',descriptionPL:'Nowy kojec i dwa dodatkowe miejsca w ogrodzie. Pojemność: 8 psów.',descriptionEN:'One new kennel and two additional garden stations. Capacity: 8 dogs.'}),
     beds:Object.freeze({money:65,time:1,pl:'Miękkie posłania',en:'Comfort bedding',descriptionPL:'W ogrodzie opieki komfort spada o 7 zamiast 12 punktów na dzień.',descriptionEN:'Care garden comfort falls by 7 instead of 12 points per day.'}),
-    yard:Object.freeze({money:80,time:2,pl:'Plac zabaw',en:'Enrichment yard',descriptionPL:'Wyposażenie do zabawy. Spacer z psem daje dodatkowe 5 punktów zaufania.',descriptionEN:'Play equipment. Walking a dog gives 5 extra trust points.'})
+    yard:Object.freeze({money:80,time:2,pl:'Plac zabaw',en:'Enrichment yard',descriptionPL:'Wyposażenie do zabawy. Spacer z psem daje dodatkowe 5 punktów zaufania.',descriptionEN:'Play equipment. Walking a dog gives 5 extra trust points.'}),
+    coordinator:Object.freeze({money:100,time:2,pl:'Koordynator opieki',en:'Care coordinator',descriptionPL:'Od następnego dnia +2 punkty czasu. Codzienny koszt wynosi 6 zł.',descriptionEN:'From the next day, +2 time points. Daily operating cost: 6 zł.'})
   });
   const special=d=>!!(d.senior||d.condition||d.forever);
   const has=(s,key)=>s.shelter?.[key]===true;

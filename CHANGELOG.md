@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.32 — Shelter Operations (development)
+
+- Live next-morning budget and time forecast, with up to seven previous settlements.
+- Optional care coordinator adds two time points every morning at a recurring virtual cost of six zł.
+- Preserve the original unupgraded economy and explicit day advancement.
+
 ## 1.31 — Comfort & Enrichment (development)
 
 - Purchase better bedding or a dedicated enrichment yard with visible scenery and lasting effects.

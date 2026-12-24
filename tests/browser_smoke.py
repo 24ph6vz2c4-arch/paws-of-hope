@@ -301,6 +301,29 @@ def run(browser,base,mobile):
     expect(frame.locator('html')).to_have_attribute('data-enrichment-yard','built')
     assert save(page)==saved_equipment
     log(f'[{profile}] PASS equipment cost, visible state, reduced comfort decay and persistence')
+    # Hire staff, observe the forecast and verify the actual next-day settlement.
+    frame.locator('#manage').click()
+    prior=save(page)
+    frame.locator('#build-coordinator').click()
+    expect(frame.locator('#build-coordinator')).to_be_disabled()
+    hired=save(page)
+    assert hired['money']==prior['money']-100 and hired['time']==prior['time']-2
+    expected=hired['money']+30+hired['adopted']*3-10-len(hired['dogs'])*3-6
+    if expected<8: expected+=30
+    expect(frame.locator('#financeForecast')).to_contain_text(str(expected)+' zł')
+    frame.locator('#next').click()
+    settled=save(page)
+    assert settled['money']==expected and settled['time']==14
+    assert settled['financeHistory'][-1]['staffCost']==6
+    assert settled['financeHistory'][-1]['after']==expected
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    frame.locator('#continueGame').click()
+    frame.locator('#manage').click()
+    expect(frame.locator('#financeHistory summary')).to_be_visible()
+    assert save(page)==settled
+    log(f'[{profile}] PASS staff purchase, accurate forecast, recurring wages and saved morning reports')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

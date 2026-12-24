@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../js/shelter.js');
+await import('../js/finance.js');
 await import('../js/save.js');
 const {KEY,BACKUP,DAMAGED,parse,decode,encode,create}=globalThis.PawsSave;
 const game=(day=1)=>({day,money:250,time:12,adopted:0,vol:false,fund:false,nextId:2,dogs:[{id:1,p:0,food:65,water:65,clean:65,health:65,trust:45,days:0,vet:false,senior:false,comfort:45}]});
