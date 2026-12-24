@@ -31,3 +31,5 @@ button,a,select{touch-action:manipulation}
 #adoptionAlbum .adoption-entry{padding:10px 0;border-top:1px solid #dbe5d8}.adoption-entry p{margin:4px 0}
 
 #dayPreview{margin:10px 0;padding:8px;border:1px solid #d5e0d4;border-radius:8px}#dayPreview summary{font-weight:700;min-height:32px;cursor:pointer}.risk-row{color:#8e4a29;font-weight:600;font-size:.88em}
+
+#panelHeader{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;background:#fffdf4;padding:4px 0 8px;border-bottom:1px solid #d5e0d4;margin-bottom:8px}#panelJump{flex:1;min-width:0;min-height:44px;padding:8px;background:#fff;border:1px solid #91aa96;border-radius:8px;color:#23483d}#panelHeader #closePanel{float:none;min-height:44px;white-space:nowrap}#panel .card{scroll-margin-top:68px}#panel .card:focus-visible{outline:2px solid #386b54}#careGuide{margin:8px 0;padding:7px;border:1px solid #d5e0d4;border-radius:9px}#careGuide summary{cursor:pointer;min-height:32px;font-weight:600}#careGuideSteps{padding-inline-start:20px;margin:6px 0;font-size:.88em}#careGuideSteps li{margin:5px 0}

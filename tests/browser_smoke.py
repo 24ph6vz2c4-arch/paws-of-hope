@@ -416,6 +416,48 @@ def run(browser,base,mobile):
     assert next_day['day']==pre_day['day']+1
     for d in next_day['dogs']:assert (d['food'],d['water'],d['clean'],d['health'])==predictions[d['id']]
     log(f'[{profile}] PASS next-day health forecast matches actual care decay')
+    # New compact navigation is functional and does not change game progress.
+    before_nav=save(page)
+    frame.locator('#panelJump').select_option('finance')
+    expect(frame.locator('#finance')).to_be_focused()
+    expect(frame.locator('#panelJump')).to_have_value('')
+    frame.locator('#panelJump').select_option('supplies')
+    expect(frame.locator('#supplies')).to_be_focused()
+    frame.locator('#panelJump').select_option('shelterNeeds')
+    expect(frame.locator('#shelterNeeds')).to_be_focused()
+    frame.locator('#careGuideTitle').click()
+    expect(frame.locator('#careGuideSteps li')).to_have_count(4)
+    assert save(page)==before_nav
+    # Reload cumulative state with all upgrades, food stock, goals, adoption and reports.
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    frame.locator('#continueGame').click()
+    assert save(page)==before_nav
+    expect(frame.locator('html')).to_have_attribute('data-kennel-expansion','built')
+    # Real movement: use ordinary keyboard input to approach Tobi, then the actual quick-feed button.
+    target_id=before_nav['dogs'][0]['id']
+    try:
+        page.wait_for_function("""id=>{
+          const w=document.querySelector('#game').contentWindow,scene=w.__testPawsScene,d=scene?.dogs?.find(x=>x.id===id);
+          if(!d)return false;
+          const dx=d.x-scene.player.x,dz=d.z-scene.player.z,len=Math.hypot(dx,dz),a=-Math.PI/4;
+          const x=dx*Math.cos(a)-dz*Math.sin(a),y=dx*Math.sin(a)+dz*Math.cos(a);
+          const pressed=len>1.8?[...(Math.abs(x)>len*.32?[x>0?'d':'a']:[]),...(Math.abs(y)>len*.32?[y>0?'s':'w']:[])]:[];
+          for(const k of ['w','a','s','d'])w.dispatchEvent(new KeyboardEvent(pressed.includes(k)?'keydown':'keyup',{key:k}));
+          return len<=1.8;
+        }""",arg=target_id,polling=200,timeout=90000)
+    finally:
+        page.evaluate("()=>{const w=document.querySelector('#game').contentWindow;for(const k of ['w','a','s','d'])w.dispatchEvent(new KeyboardEvent('keyup',{key:k}))}")
+    expect(frame.locator('#careStrip')).to_be_visible(timeout=30000)
+    expect(frame.locator('#careTitle')).to_contain_text('Tobi')
+    pre_feed=save(page)
+    frame.locator('#careStrip [data-care="feed"]').click()
+    fed=save(page)
+    assert fed['foodStock']==pre_feed['foodStock']-1
+    assert fed['money']==pre_feed['money'] and fed['time']==pre_feed['time']-1
+    assert fed['dogs'][0]['food']>pre_feed['dogs'][0]['food']
+    log(f'[{profile}] PASS section navigation, cumulative save reload, real movement and stocked feeding')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

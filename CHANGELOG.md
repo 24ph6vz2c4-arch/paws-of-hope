@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.40 — Shelter Explorer (development)
+
+- Quick section navigation and accessible focus in the management panel.
+- Short in-game guidance for prioritizing needs, finding dogs, handling supplies and planning the next day.
+- Cumulative save reload and actual stocked feeding through physical 3D movement.
+- Document forward-only save changes and separate production deployment from development.
+
 ## 1.39 — Tomorrow Preview (development)
 
 - Next-morning health forecast with per-dog projected stats.

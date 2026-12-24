@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.39 (Tomorrow Preview).** Based on 1.38 Find a Resident.
+**Development build: 1.40 (Shelter Explorer).** Based on 1.39 Tomorrow Preview.
 
 ## Run
 
@@ -98,3 +98,14 @@ Find any resident from its dog card. A named marker and camera-relative directio
 ## Tomorrow Preview (1.39)
 
 The next-day preview lists residents whose health would decline if the day ended now. The actual day advancement uses exactly the same deterministic care-decay calculation, including chronic-care and bedding effects. The preview is advisory and does not change progress.
+
+## Shelter Explorer (1.40)
+
+Release-candidate consolidation: a compact, keyboard-accessible section jump menu, concise in-game care guidance, shared save compatibility documentation, plus cumulative browser regression on desktop Chromium, mobile Chromium and mobile WebKit. Existing public main is not changed.
+
+### Save and testing notes
+
+- Before switching to an older branch, export your save. New fields and upgrades may not be accepted by older validation code; do not overwrite a newer save with an older build.
+- The new build accepts existing validated saves; new goals, stock and album fields are optional for old saves.
+- All money is virtual. The album is fictional game history, not real-world adoption tracking.
+- CI exercises supported Eco graphics mode after checking Auto boot, with existing audio muted. Physical iPhone performance/audio must still be checked before production release.
