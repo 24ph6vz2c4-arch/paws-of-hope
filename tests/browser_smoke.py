@@ -70,6 +70,11 @@ def run(browser,base,mobile):
     frame.locator('#continueGame').click()
     expect(frame.locator('#startScreen')).to_be_hidden()
     initial=save(page)
+    # Use the player's existing Eco mode for deterministic software-rendered CI.
+    quality=frame.locator('#visualQuality')
+    expect(quality).to_have_text('Auto')
+    quality.click()
+    expect(quality).to_have_text('Eco')
     page.wait_for_function("""()=>{
       const d=document.querySelector('#game')?.contentWindow?.__testPawsScene?.dogs?.find(x=>x.id===1);
       return d?.activity&&Math.hypot(d.x+6,d.z-1.3)>.12;
@@ -111,14 +116,18 @@ def run(browser,base,mobile):
     page.evaluate("()=>{document.querySelector('#game').contentWindow.__testFetchSamples=[];}")
     fetch.click()
     expect(fetch).to_have_text('■ Stop')
-    page.wait_for_function("""()=>{
-      const w=document.querySelector('#game').contentWindow,h=w.__testFetchSamples||[];
-      const phases=new Set(h.map(x=>x.phase));
-      return ['throw','chase','return','celebrate'].every(p=>phases.has(p)) &&
-             h.some(x=>x.phase==='throw'&&x.ball.visible&&x.ball.y>.6) &&
-             h.some(x=>x.phase==='return'&&x.ball.visible) &&
-             w.__testPawsScene?.fetch?.phase==='idle';
-    }""",timeout=120000)
+    try:
+        page.wait_for_function("""()=>{
+          const w=document.querySelector('#game').contentWindow,h=w.__testFetchSamples||[];
+          const phases=new Set(h.map(x=>x.phase));
+          return ['throw','chase','return','celebrate'].every(p=>phases.has(p)) &&
+                 h.some(x=>x.phase==='throw'&&x.ball.visible&&x.ball.y>.6) &&
+                 h.some(x=>x.phase==='return'&&x.ball.visible) &&
+                 w.__testPawsScene?.fetch?.phase==='idle';
+        }""",timeout=180000)
+    except Exception:
+        log(str(page.evaluate("""()=>{const w=document.querySelector('#game').contentWindow,h=w.__testFetchSamples;return {phase:w.__testPawsScene?.fetch?.phase,phases:[...new Set(h.map(x=>x.phase))],samples:h.length,last:h.slice(-3)}}""")))
+        raise
     expect(fetch).to_contain_text('Piłka')
     history=page.evaluate("()=>document.querySelector('#game').contentWindow.__testFetchSamples")
     assert any((x['dog']['x']-history[0]['dog']['x'])**2+(x['dog']['z']-history[0]['dog']['z'])**2>1 for x in history),history

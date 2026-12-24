@@ -264,21 +264,22 @@ petScooby=()=>{
 };
 // Optional construction stays outside the baked scenery and collision set.
 function construction(build){
-  const first=scene.children.length,obs=obstacles.length,gate=gates.length;
-  build();
-  const objects=scene.children.slice(first),walls=obstacles.splice(obs),doors=gates.splice(gate);
-  const initial=objects.map(o=>o.visible);
-  let active=false;
-  objects.forEach(o=>o.visible=false);
+  let active=false,objects=null,walls=[],doors=[];
   return enabled=>{
     if(enabled===active)return;
-    active=enabled;
-    objects.forEach((o,i)=>o.visible=enabled&&initial[i]);
-    if(enabled){obstacles.push(...walls);gates.push(...doors);}
-    else {
+    if(enabled){
+      if(!objects){
+        const first=scene.children.length,obs=obstacles.length,gate=gates.length;
+        build();
+        objects=scene.children.slice(first);walls=obstacles.splice(obs);doors=gates.splice(gate);
+      }else for(const o of objects)scene.add(o);
+      obstacles.push(...walls);gates.push(...doors);
+    }else{
+      for(const o of objects)scene.remove(o);
       for(const wall of walls){const i=obstacles.indexOf(wall);if(i>=0)obstacles.splice(i,1);}
       for(const door of doors){const i=gates.indexOf(door);if(i>=0)gates.splice(i,1);}
     }
+    active=enabled;
     r.shadowMap.needsUpdate=true;
   };
 }
