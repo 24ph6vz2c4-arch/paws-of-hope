@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.37 — Happy Tails Album (development)
+
+- Keep up to 30 most recent in-game adoption records, including Bruno if adopted.
+- Show the elapsed days since a dog went to their virtual home; retain the lifetime adoption count.
+- Validate record IDs, dates, duplicates and resident consistency on import.
+
 ## 1.36 — Adoption Readiness (development)
 
 - Adoption checklist with actual values, thresholds and unmet requirements.

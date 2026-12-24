@@ -376,6 +376,16 @@ def run(browser,base,mobile):
     expect(frame.locator('#adopt')).to_be_enabled()
     assert save(page)==state
     log(f'[{profile}] PASS adoption eligibility checklist and individual care thresholds')
+    # Adopt a ready resident via the existing action and inspect the new album.
+    pre_adoption=save(page)
+    adopted_dog=pre_adoption['dogs'][2]
+    frame.locator('#adopt').click()
+    after_adoption=save(page)
+    assert after_adoption['adopted']==pre_adoption['adopted']+1
+    assert len(after_adoption['dogs'])==len(pre_adoption['dogs'])-1
+    assert after_adoption['adoptionLog'][-1]['id']==adopted_dog['id']
+    expect(frame.locator(f'#albumList [data-adopted-id="{adopted_dog["id"]}"]')).to_be_visible()
+    log(f'[{profile}] PASS adoption album records actual in-game adoption')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

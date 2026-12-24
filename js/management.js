@@ -42,10 +42,31 @@
       field('trust',75),...(special?[field('comfort',70)]:[])];
   }
   const ready=d=>!!d&&readiness(d).every(r=>r.ok);
+  function recordAdoption(s,d,bruno=false){
+    if((s.adoptionLog??[]).some(r=>r.id===d.id))return false;
+    const record={id:d.id,p:d.p,day:s.day,days:d.days,bruno:!!bruno,special:!!(d.senior||d.condition||d.forever)};
+    s.adoptionLog=[...(s.adoptionLog??[]),record].slice(-30);return true;
+  }
+  function validAlbum(s){
+    const log=s.adoptionLog;
+    if(log===undefined)return true;
+    if(!Array.isArray(log)||log.length>30||log.length>s.adopted)return false;
+    const ids=new Set(),residents=new Set(s.dogs.map(d=>d.id));let last=0;
+    return log.every(r=>{
+      if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).length!==6||
+        !Number.isSafeInteger(r.id)||r.id<1||r.id>=s.nextId||ids.has(r.id)||residents.has(r.id)||
+        !Number.isSafeInteger(r.p)||r.p<0||r.p>6||
+        !Number.isSafeInteger(r.day)||r.day<1||r.day<last||r.day>s.day||
+        !Number.isSafeInteger(r.days)||r.days<0||
+        typeof r.bruno!=='boolean'||typeof r.special!=='boolean')return false;
+      ids.add(r.id);last=r.day;return true;
+    });
+  }
   function valid(s){
+    if(!validAlbum(s))return false;
     if(s.foodStock!==undefined&&(!Number.isSafeInteger(s.foodStock)||s.foodStock<0||s.foodStock>30))return false;
     return s.goals===undefined || (!!s.goals&&typeof s.goals==='object'&&!Array.isArray(s.goals)&&
       Object.entries(s.goals).every(([key,day])=>own(goals,key)&&Number.isSafeInteger(day)&&day>=1&&day<=s.day));
   }
-  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost,readiness,ready});
+  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost,readiness,ready,recordAdoption,validAlbum});
 })();

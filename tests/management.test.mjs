@@ -35,3 +35,11 @@ test('adoption threshold is identical to established readiness rules',()=>{
  const senior={...d,senior:true,health:65,comfort:70};assert.equal(M.ready(senior),true);
  assert.equal(M.readiness(senior).length,8);assert.equal(M.ready({...senior,comfort:69}),false);
 });
+
+test('adoption album preserves facts and validates records',()=>{
+ const d={id:2,p:1,days:3,senior:true},s={day:5,dogs:[d],nextId:3,adopted:1};
+ assert.equal(M.recordAdoption(s,d),true);assert.equal(M.recordAdoption(s,d),false);
+ s.dogs=[];assert.equal(M.validAlbum(s),true);assert.equal(s.adoptionLog[0].special,true);
+ assert.equal(M.validAlbum({...s,dogs:[d]}),false);assert.equal(M.validAlbum({...s,adopted:0}),false);
+ assert.equal(M.validAlbum({...s,adoptionLog:[{...s.adoptionLog[0],day:6}]}),false);
+});

@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.36 (Adoption Readiness).** Based on 1.35 Food Supplies.
+**Development build: 1.37 (Happy Tails Album).** Based on 1.36 Adoption Readiness.
 
 ## Run
 
@@ -86,3 +86,7 @@ Purchase five virtual food portions for 30 zł and one time point, up to 30 port
 ## Adoption Readiness (1.36)
 
 The dog card now explains every existing adoption readiness requirement, including the individual comfort and health thresholds for special-care dogs. Existing adoption rules and Bruno’s family-matching story are unchanged.
+
+## Happy Tails Album (1.37)
+
+A local, bounded album records real in-game adoptions from this version onwards, including the resident’s breed, adoption day and length of stay. Older lifetime adoption totals are preserved rather than inventing missing records. The album is fictional game progress, not real-world reports.
