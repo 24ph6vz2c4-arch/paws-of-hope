@@ -1,0 +1,2 @@
+
+#world canvas{filter:saturate(1.03) contrast(1.06) brightness(1.01)} .camera button{box-shadow:0 2px 8px #173f322a;border:1px solid #ffffff88} #careStrip{box-shadow:0 6px 25px #20382e42} .stat{border:1px solid #ffffff90} #startScreen .startKicker{letter-spacing:.09em} @media(max-width:430px){.camera{gap:3px;max-width:calc(100% - 16px)} .camera button{min-width:34px;padding:6px 5px!important}} @media(prefers-reduced-motion:reduce){#world canvas{filter:none}}

@@ -1,0 +1,33 @@
+# Changelog
+
+## 1.26 — repository cleanup (proposed)
+
+- Preserve the original gameplay, Scooby/Bruno, clinic, audio scripts, save keys and assets.
+- Keep a single active game entry point; retain all historical builds at the archived Git commit.
+- Extract the four inline stylesheets in their original cascade order to css/.
+- Extract the large immutable graphical data literals from engine.mjs to js/data/ without changing the source values.
+- Repair the two outdated game links on the join page (about.html).
+- Keep generator scripts under tools/ and remove their byte-identical root duplicates.
+- Add a project guide, archive index, static checks and Bruno pose tests.
+
+This is a structural cleanup, not a feature release. Full 3D and iPhone Safari testing is still required before deploying.
+
+## 1.26 — Shelter Sounds
+
+Field recordings, shelter bark updates, clinic sounds; shares the v1.24 save key.
+
+## 1.24 — Veterinary Clinic
+
+Four fictional examinations, clinical history and separate save key with v1.23 migration.
+
+## 1.23 — Bruno
+
+Improved quiet visit and approach animations.
+
+## 1.22 — Scooby
+
+New model, stepping and companion behaviour.
+
+## 1.21 / 1.20 / 1.19 / 1.18
+
+Restored classic courtyard / alternate premium courtyard / Premium Art Pass / Painterly World.
