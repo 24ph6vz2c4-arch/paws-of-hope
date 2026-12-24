@@ -116,6 +116,32 @@ def run(browser,base,mobile):
     assert save(page)['dogs'][0]['medicalHistory'][0]['day']==1
     log(f'[{profile}] PASS day advancement and reload persistence')
     if not mobile:
+        frame.locator('#saveTools summary').click()
+        with page.expect_download() as downloaded:
+            frame.locator('#exportSave').click()
+        exported=json.loads(downloaded.value.path().read_text())
+        assert exported['format']=='paws-of-hope-save' and exported['state']==save(page)
+        frame.locator('#saveFile').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{"dogs":[]}'})
+        expect(frame.locator('#saveStatus')).to_contain_text('Nieprawidłowy plik')
+        assert save(page)==exported['state']
+        extended=json.loads(json.dumps(exported))
+        extended['state']['day']=7
+        page.once('dialog',lambda dialog:dialog.accept())
+        frame.locator('#saveFile').set_input_files({'name':'backup.json','mimeType':'application/json','buffer':json.dumps(extended).encode()})
+        page.wait_for_function("(key)=>JSON.parse(localStorage.getItem(key)).day===7",arg=SAVE)
+        page.once('dialog',lambda dialog:dialog.accept())
+        frame.locator('#restoreSave').click()
+        assert save(page)==exported['state']
+        log(f'[{profile}] PASS export, invalid import rejection, valid import and previous-copy restore')
+        page.evaluate("({key,state})=>{localStorage.setItem(key+'.backup',JSON.stringify(state));localStorage.setItem(key,'broken')}",{'key':SAVE,'state':exported['state']})
+        page.reload(wait_until='domcontentloaded')
+        frame=page.frame_locator('#game')
+        expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+        frame.locator('#saveTools summary').click()
+        expect(frame.locator('#saveStatus')).to_contain_text('Odzyskano')
+        assert save(page)==exported['state']
+        assert page.evaluate("(key)=>localStorage.getItem(key+'.damaged')",SAVE)=='broken'
+        log(f'[{profile}] PASS damaged-save recovery and raw snapshot preservation')
         # Seed test data only to cover adoption and legacy-save migration without
         # requiring a long play session; app still processes actual UI actions.
         state=save(page)
@@ -131,14 +157,14 @@ def run(browser,base,mobile):
         adopted=save(page)
         assert adopted['adopted']==1 and len(adopted['dogs'])==4 and not any(d['id']==1 for d in adopted['dogs'])
         log(f'[{profile}] PASS adoption with eligible saved dog')
-        page.evaluate("({key,state})=>{localStorage.removeItem(key);localStorage.setItem('paws-3d-test-v117',JSON.stringify(state))}",{'key':SAVE,'state':adopted})
+        page.evaluate("({key,state})=>{localStorage.removeItem(key);localStorage.removeItem(key+'.backup');localStorage.setItem('paws-3d-test-v117',JSON.stringify(state))}",{'key':SAVE,'state':adopted})
         page.reload(wait_until='domcontentloaded')
         expect(page.frame_locator('#game').locator('#continueGame')).to_be_visible(timeout=90000)
         assert save(page)['adopted']==1 and save(page)['day']==2
         log(f'[{profile}] PASS v117 save migration')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
-    failures=[b for b in bad if 'ERR_ABORTED' not in b]
+    failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]
     assert not errors,f'JS exceptions: {errors}'
     assert not failures,f'Network failures: {failures}'
     log(f'[{profile}] PASS no uncaught JS errors or HTTP failures')
@@ -151,8 +177,9 @@ def main():
         with sync_playwright() as p:
             executable=shutil.which('google-chrome') or shutil.which('chromium')
             kwargs={'executable_path':executable} if executable else {}
-            browser=p.chromium.launch(headless=True,args=['--no-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],**kwargs)
-            profiles=(False,True) if len(sys.argv)==1 else (sys.argv[1]=='mobile',)
+            webkit=len(sys.argv)>1 and sys.argv[1]=='webkit-mobile'
+            browser=p.webkit.launch(headless=True,env={'LIBGL_ALWAYS_SOFTWARE':'1','WEBKIT_DISABLE_DMABUF_RENDERER':'1'}) if webkit else p.chromium.launch(headless=True,args=['--no-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],**kwargs)
+            profiles=(False,True) if len(sys.argv)==1 else (sys.argv[1] in ('mobile','webkit-mobile'),)
             for mobile in profiles: run(browser,f'http://127.0.0.1:{server.server_port}',mobile)
             browser.close()
     finally: server.shutdown()

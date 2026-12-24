@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Active build: 1.26 (Shelter Sounds), repository cleanup.** No new gameplay version is claimed.
+**Development build: 1.27 (Safe Haven).** Based on the tested 1.26 cleanup.
 
 ## Run
 
@@ -12,7 +12,7 @@ Open the repository's `index.html` through GitHub Pages or a local HTTP server (
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000/. The HTML starts the existing game in an iframe. Three.js 0.160.0 is loaded from jsDelivr; offline 3D rendering is not supported. The Polish/English interface and the previous save remain unchanged.
+Open http://localhost:8000/. The HTML starts the existing game in an iframe. Three.js 0.160.0 is loaded from jsDelivr; offline 3D rendering is not supported. The existing save key and legacy migration remain compatible. Save recovery tools are in the main menu.
 
 ## Project map
 
@@ -22,7 +22,7 @@ Open http://localhost:8000/. The HTML starts the existing game in an iframe. Thr
 | `game.html`, `css/` | Game UI and presentation, in original stylesheet order |
 | `js/engine.mjs`, `js/art-pass.mjs` | Three.js world, rendering and animations |
 | `js/data/` | Existing embedded world geometry, textures and environment data |
-| `js/gameplay.js` | Shelter simulation and saved progress |
+| `js/gameplay.js`, `js/save.js` | Shelter simulation, local save validation and recovery |
 | `js/bruno-visit.mjs` | Bruno's quiet visit poses |
 | `js/clinic.js`, `js/clinic.css`, `js/clinic-audio.js` | Veterinary clinic |
 | `js/audio.js`, `js/audio-assets.js` | Existing sound system and assets |
@@ -40,7 +40,11 @@ Preserve the active save key `paws-3d-test-v124` and its previous-version fallba
 
 ```bash
 python3 tests/check_project.py
-node --test tests/bruno.test.mjs
+node --test tests/*.test.mjs
 ```
 
 Before deploying, follow [the manual test checklist](docs/TESTING.md). See [archive notes](docs/ARCHIVE.md) and [CHANGELOG](CHANGELOG.md). Existing art/audio attribution is retained in game.html and assets/audio/clinic/credits.txt.
+
+## Save protection (1.27)
+
+The current save remains at `paws-3d-test-v124`. Each changed, valid save first preserves the previous valid state as `.backup`. Recovery tries that backup before legacy keys; an unreadable current save is retained at `.damaged` before replacement, or left untouched if storage refuses the operation. Only one previous automatic backup and one damaged snapshot are retained. The menu supports manual JSON export/import and restoration of the previous backup, with confirmation before replacing progress. A storage error or conflicting tab displays a warning; export before reloading. The save is still local, not cloud-synchronized. Never rely on browser storage alone.

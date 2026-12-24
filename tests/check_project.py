@@ -27,7 +27,7 @@ game=(root/'game.html').read_text(encoding='utf-8')
 expected=['css/base.css','css/bruno.css','css/theme.css','css/world.css']
 if [x for x in re.findall(r'href="(css/[^"]+)"',game)] != expected: errors.append('CSS cascade changed')
 if '<style>' in game: errors.append('inline stylesheet not extracted')
-if 'paws-3d-test-v124' not in (root/'js/gameplay.js').read_text(encoding='utf-8'): errors.append('existing save key missing')
+if 'paws-3d-test-v124' not in (root/'js/save.js').read_text(encoding='utf-8'): errors.append('existing save key missing')
 for p in ('assets/models/scooby.glb','assets/models/clinic.glb','assets/models/shelter.glb','assets/audio/clinic/credits.txt','assets/textures/sanctuary-ground.jpg','js/audio-assets.js'):
     if not (root/p).is_file(): errors.append(f'missing active asset {p}')
 if list(root.glob('paws-v*')) or (root/'3d.html').exists(): errors.append('legacy builds still in active tree')

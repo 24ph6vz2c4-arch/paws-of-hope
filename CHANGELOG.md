@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.27 — Safe Haven (development)
+
+- Validated save loading, previous-state backup, damaged-save recovery and legacy migration.
+- Manual JSON export/import and restore action; warn about storage failure and simultaneous tab changes.
+- Pause 3D rendering when the document is hidden.
+- Expanded automated save tests and browser regression coverage.
+
 ## 1.26 — repository cleanup (proposed)
 
 - Preserve the original gameplay, Scooby/Bruno, clinic, audio scripts, save keys and assets.
