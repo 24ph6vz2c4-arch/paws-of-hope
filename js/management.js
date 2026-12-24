@@ -69,11 +69,23 @@
     const sector=(Math.round(Math.atan2(x,-y)/(Math.PI/4))+8)%8;
     return {distance,arrow:arrows[sector],near:distance<2.25};
   }
+  function forecastDog(s,d,day=s.day){
+    const cap=n=>Math.max(0,Math.min(100,n)),special=!!(d.senior||d.condition||d.forever);
+    const next={days:d.days+1,food:cap(d.food-20),water:cap(d.water-25),clean:cap(d.clean-15),trust:cap(d.trust-10),
+      bond:cap(Math.round(cap(d.bond??(d.trust*.6+(special?d.comfort:72)*.25+d.health*.15)))-5),health:d.health};
+    if(special)next.comfort=cap(d.comfort-PawsShelter.comfortLoss(s));
+    if(d.condition&&d.careDay!==day)next.health=cap(next.health-4);
+    if(next.food<35||next.water<25||next.clean<30)next.health=cap(next.health-10);
+    return next;
+  }
+  function advanceResidents(s,previousDay){
+    for(const d of s.dogs)Object.assign(d,forecastDog(s,d,previousDay));
+  }
   function valid(s){
     if(!validAlbum(s))return false;
     if(s.foodStock!==undefined&&(!Number.isSafeInteger(s.foodStock)||s.foodStock<0||s.foodStock>30))return false;
     return s.goals===undefined || (!!s.goals&&typeof s.goals==='object'&&!Array.isArray(s.goals)&&
       Object.entries(s.goals).every(([key,day])=>own(goals,key)&&Number.isSafeInteger(day)&&day>=1&&day<=s.day));
   }
-  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost,readiness,ready,recordAdoption,validAlbum,direction});
+  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost,readiness,ready,recordAdoption,validAlbum,direction,forecastDog,advanceResidents});
 })();

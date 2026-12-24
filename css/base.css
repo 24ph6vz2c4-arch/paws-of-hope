@@ -29,3 +29,5 @@ button,a,select{touch-action:manipulation}
 #adoptionPlan{margin:10px 0;padding:8px;border:1px solid #d5e0d4;border-radius:8px}#adoptionPlan summary{font-weight:700;cursor:pointer;min-height:32px}#adoptionChecklist{padding-inline-start:18px;margin:6px 0}#adoptionChecklist li{margin:4px 0}#adoptionChecklist li[data-met="false"]{font-weight:700;color:#9b552e}
 
 #adoptionAlbum .adoption-entry{padding:10px 0;border-top:1px solid #dbe5d8}.adoption-entry p{margin:4px 0}
+
+#dayPreview{margin:10px 0;padding:8px;border:1px solid #d5e0d4;border-radius:8px}#dayPreview summary{font-weight:700;min-height:32px;cursor:pointer}.risk-row{color:#8e4a29;font-weight:600;font-size:.88em}

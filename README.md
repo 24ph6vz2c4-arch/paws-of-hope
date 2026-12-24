@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.38 (Find a Resident).** Based on 1.37 Happy Tails Album.
+**Development build: 1.39 (Tomorrow Preview).** Based on 1.38 Find a Resident.
 
 ## Run
 
@@ -94,3 +94,7 @@ A local, bounded album records real in-game adoptions from this version onwards,
 ## Find a Resident (1.38)
 
 Find any resident from its dog card. A named marker and camera-relative direction/distance guide the keeper through the 3D world without teleporting or changing progress. The guide is cancellable and clears when the target disappears or the save changes.
+
+## Tomorrow Preview (1.39)
+
+The next-day preview lists residents whose health would decline if the day ended now. The actual day advancement uses exactly the same deterministic care-decay calculation, including chronic-care and bedding effects. The preview is advisory and does not change progress.

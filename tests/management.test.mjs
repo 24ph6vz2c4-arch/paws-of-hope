@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+await import('../js/shelter.js');
 await import('../js/management.js');
 const M=PawsManagement;
 const game=()=>({day:3,money:20,time:4,dogs:[{water:70,clean:80},{water:64,clean:70}]});
@@ -51,4 +52,14 @@ test('resident directions follow camera axes and use actual distance',()=>{
  assert.equal(M.direction(from,{x:5,z:0},Math.PI/2).arrow,'↓');
  assert.equal(M.direction(from,{x:1,z:1},0).near,true);
  assert.equal(M.direction(from,{x:3,z:4},0).distance,5);
+});
+
+test('tomorrow preview and real day decay agree, including chronic care and bedding',()=>{
+ const d={id:1,days:2,food:50,water:45,clean:40,trust:65,bond:55,health:70,comfort:60,senior:true,condition:'chronic',careDay:3};
+ const s={day:4,dogs:[d],shelter:{beds:true}};
+ const before=structuredClone(s),predicted=M.forecastDog(s,d);
+ assert.deepEqual(s,before);
+ assert.deepEqual(predicted,{days:3,food:30,water:20,clean:25,trust:55,bond:50,health:56,comfort:53});
+ s.day++;M.advanceResidents(s,4);assert.deepEqual(s.dogs[0],{...before.dogs[0],...predicted});
+ assert.equal(M.forecastDog({...before}, {...before.dogs[0],careDay:4}).health,60);
 });

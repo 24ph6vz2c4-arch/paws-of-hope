@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.39 — Tomorrow Preview (development)
+
+- Next-morning health forecast with per-dog projected stats.
+- Shared deterministic forecast/advance rules; preserve existing day and finance mechanics.
+- Advisory warning only; no forced confirmations or extra charges.
+
 ## 1.38 — Find a Resident (development)
 
 - Locate every resident, not only Bruno.

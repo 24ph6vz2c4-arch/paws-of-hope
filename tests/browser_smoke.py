@@ -396,6 +396,26 @@ def run(browser,base,mobile):
     expect(frame.locator('#residentGuide')).to_be_hidden()
     assert save(page)==before_guide
     log(f'[{profile}] PASS live resident locator, cancellation and unchanged progress')
+    # Forecast and actual day advancement agree for every resident.
+    frame.locator('#manage').click()
+    pre_day=save(page)
+    expected_risk=0
+    predictions={}
+    for d in pre_day['dogs']:
+        food=max(0,d['food']-20);water=max(0,d['water']-25);clean=max(0,d['clean']-15)
+        health=d['health']
+        if d.get('condition') and d.get('careDay')!=pre_day['day']:health=max(0,health-4)
+        if food<35 or water<25 or clean<30:health=max(0,health-10)
+        if health<d['health']:expected_risk+=1
+        predictions[d['id']]=(food,water,clean,health)
+    expect(frame.locator('#dayPreviewSummary')).to_contain_text(str(expected_risk)+'/'+str(len(pre_day['dogs'])))
+    frame.locator('#dayPreviewSummary').click()
+    expect(frame.locator('#dayPreviewList [data-risk-dog]')).to_have_count(expected_risk)
+    frame.locator('#next').click()
+    next_day=save(page)
+    assert next_day['day']==pre_day['day']+1
+    for d in next_day['dogs']:assert (d['food'],d['water'],d['clean'],d['health'])==predictions[d['id']]
+    log(f'[{profile}] PASS next-day health forecast matches actual care decay')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]
