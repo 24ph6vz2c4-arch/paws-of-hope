@@ -9,8 +9,14 @@ jobs:
   browser-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, mobile]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Static project checks
         run: |
           python3 tests/check_project.py
@@ -22,4 +28,4 @@ jobs:
             python3 -m playwright install --with-deps chromium
           fi
       - name: Browser regression tests
-        run: python3 -u tests/browser_smoke.py
+        run: python3 -u tests/browser_smoke.py ${{ matrix.profile }}

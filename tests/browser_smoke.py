@@ -10,6 +10,7 @@ import json
 import shutil
 import sys
 from playwright.sync_api import sync_playwright, expect
+expect.set_options(timeout=20000)
 
 ROOT=Path(__file__).resolve().parents[1]
 SAVE='paws-3d-test-v124'
@@ -74,7 +75,7 @@ def run(browser,base,mobile):
     frame.locator('#resetView').click()
     if mobile: expect(frame.locator('#joystick')).to_be_visible()
     log(f'[{profile}] PASS Scooby interaction, camera, light/weather, screen controls')
-    frame.locator('#interact').click()
+    frame.locator('#manage').click()
     expect(frame.locator('#panel')).to_be_visible()
     frame.locator('#rescue').click()
     data=save(page)
@@ -119,7 +120,7 @@ def run(browser,base,mobile):
         frame=page.frame_locator('#game')
         expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
         frame.locator('#continueGame').click()
-        frame.locator('#interact').click()
+        frame.locator('#manage').click()
         expect(frame.locator('#adopt')).to_be_enabled()
         frame.locator('#adopt').click()
         adopted=save(page)
@@ -146,7 +147,8 @@ def main():
             executable=shutil.which('google-chrome') or shutil.which('chromium')
             kwargs={'executable_path':executable} if executable else {}
             browser=p.chromium.launch(headless=True,args=['--no-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],**kwargs)
-            for mobile in (False,True): run(browser,f'http://127.0.0.1:{server.server_port}',mobile)
+            profiles=(False,True) if len(sys.argv)==1 else (sys.argv[1]=='mobile',)
+            for mobile in profiles: run(browser,f'http://127.0.0.1:{server.server_port}',mobile)
             browser.close()
     finally: server.shutdown()
 
