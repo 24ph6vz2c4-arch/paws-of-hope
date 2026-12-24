@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.34 — Daily Care Goals (development)
+
+- Daily hydration and hygiene goals, each rewarding 10 virtual zł once per in-game day.
+- Keep existing day advancement and economy unchanged unless a completed goal is claimed.
+- Lower Eco rendering scale and allow more time for cumulative desktop CI.
+
 ## 1.33 — Care Overview (development)
 
 - Filter the resident roster by urgent care or care garden; show per-dog need counts.

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../js/shelter.js');
 await import('../js/finance.js');
+await import('../js/management.js');
 await import('../js/save.js');
 const F=PawsFinance,S=PawsShelter;
 const game=()=>({day:1,money:250,time:12,adopted:0,nextId:1,dogs:[],vol:false,fund:true});

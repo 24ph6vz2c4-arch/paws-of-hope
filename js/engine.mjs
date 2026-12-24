@@ -591,7 +591,7 @@ const qualityBtn=document.createElement('button');qualityBtn.id='visualQuality';
 E('lightMode').insertAdjacentElement('beforebegin',qualityBtn);
 function visualLabel(){qualityBtn.textContent=visualModes[visualMode];qualityBtn.title='Graphics / Grafika: '+visualModes[visualMode];qualityBtn.setAttribute('aria-label',qualityBtn.title);}
 function visualApply(scale,shadow){visualScale=scale;r.setPixelRatio(scale);r.setSize(Math.max(1,host.clientWidth),Math.max(1,host.clientHeight),false);if(sun.shadow.mapSize.x!==shadow){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(shadow,shadow);}r.shadowMap.needsUpdate=true;}
-function visualSet(){visualLabel();const dpr=Math.max(1,devicePixelRatio);visualApply(Math.min(dpr,visualMode===1?.85:visualMode===2?1.75:1.25),visualMode===1?512:visualMode===2?2048:1024);visualAvg=1/60;visualClock=0;}
+function visualSet(){visualLabel();const dpr=Math.max(1,devicePixelRatio);visualApply(Math.min(dpr,visualMode===1?.68:visualMode===2?1.75:1.25),visualMode===1?512:visualMode===2?2048:1024);visualAvg=1/60;visualClock=0;}
 qualityBtn.onclick=()=>{visualMode=(visualMode+1)%3;try{localStorage.setItem('paws-visual-mode',String(visualMode))}catch{}visualSet();};visualSet();
 // Softer contact shadows and less aliasing. Day/night transition retains original panorama.
 sun.shadow.normalBias=.035;sun.shadow.bias=-.00018;sun.shadow.radius=2;

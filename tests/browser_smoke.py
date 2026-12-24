@@ -345,6 +345,16 @@ def run(browser,base,mobile):
     expect(frame.locator('#dogs button[aria-pressed="true"]')).to_have_count(1)
     assert save(page)==current
     log(f'[{profile}] PASS urgent and garden roster filters, prioritization and unchanged save')
+    # Goal reward is explicit, never repeated during the same in-game day.
+    prior=save(page)
+    expect(frame.locator('#goal-water')).to_be_disabled()
+    expect(frame.locator('#goal-clean')).to_be_enabled()
+    frame.locator('#goal-clean').click()
+    expect(frame.locator('#goal-clean')).to_be_disabled()
+    assert save(page)['money']==prior['money']+10
+    assert save(page)['goals']['clean']==prior['day']
+    assert save(page)['time']==prior['time']
+    log(f'[{profile}] PASS daily care goal progress, eligibility and single reward')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

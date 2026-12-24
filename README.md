@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.33 (Care Overview).** Based on 1.32 Shelter Operations.
+**Development build: 1.34 (Daily Care Goals).** Based on 1.33 Care Overview.
 
 ## Run
 
@@ -74,3 +74,7 @@ See a live forecast for the next morning, including virtual support, adoption bo
 ## Care Overview (1.33)
 
 Resident filtering by urgent needs or care-garden residency with per-dog need counts and accessible selected-state feedback. The filter is a temporary view only: it never changes the save or pets’ needs.
+
+## Daily Care Goals (1.34)
+
+Two optional daily virtual support goals reward hydration and hygiene across all current residents; each can be claimed once per in-game day. Empty shelters cannot claim rewards. Eco graphics use a lower render scale to reduce software-rendered and mobile load.

@@ -2,13 +2,13 @@ name: Paws of Hope browser regression
 on:
   push:
     branches:
-      - 'development/v1.33'
+      - 'development/v1.34'
 permissions:
   contents: read
 jobs:
   browser-smoke:
     runs-on: ${{ matrix.profile == 'webkit-mobile' && 'ubuntu-24.04' || 'ubuntu-latest' }}
-    timeout-minutes: 12
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
