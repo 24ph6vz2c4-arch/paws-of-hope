@@ -17,3 +17,5 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manip
 button,a,select{touch-action:manipulation}
 #languagePicker,input,select,textarea{font-size:16px!important}
 #resetView{font-size:19px;line-height:1;padding:6px 8px;min-width:40px}
+
+#buildOptions{display:grid;grid-template-columns:1fr;gap:8px}.build-option button{width:100%;text-align:left}.build-option p{margin:5px 0 8px}

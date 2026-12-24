@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.29 (Play & Bond).** Based on the tested 1.28 Living Dogs build.
+**Development build: 1.30 (Shelter Expansion).** Based on 1.29 Play & Bond.
 
 ## Run
 
@@ -58,3 +58,7 @@ Resident dogs choose visual routines based on hunger, thirst, health, comfort, p
 ## Play & Bond (1.29)
 
 The orange-ball action lets Scooby play fetch in an open area when he is close to the keeper. The ball follows a throw arc, Scooby chases, carries it at his animated muzzle and returns. Stop cancels play; opening the menu/clinic, replacing a save or a failed route also safely cancels it. Fetch is free, optional and transient; it does not change shelter stats. Resident and companion gaits are driven by actual travel with a four-beat walk / diagonal trot blend. Petting, excitement, caution and rest influence the existing rig. Bruno's quiet pose still takes precedence. The new toy is procedural original geometry, not an external 3D asset; fetch uses local steering rather than full navigation/pathfinding.
+
+## Shelter Expansion (1.30)
+
+120 virtual zł and 2 time points unlock a fourth kennel and two garden stations, increasing total capacity from six to eight. Existing saves load without an upgrade. Export before downgrading: older builds cannot load more than six dogs.

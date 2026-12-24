@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.30 — Shelter Expansion (development)
+
+- Purchase a fourth kennel and two garden care stations with 120 virtual zł and 2 time points.
+- Capacity, admission guards, saved upgrades, physical homes and dog behavior share the same rules.
+- Older builds cannot read expanded saves with more than six dogs; export before downgrading.
+
 ## 1.29 — Play & Bond (development)
 
 - Optional Scooby fetch interaction with a visible ball, throw arc, chase, muzzle carry, return and cancellation.

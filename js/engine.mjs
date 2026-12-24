@@ -68,15 +68,15 @@ for(let i=0;i<65;i++){let x=Math.sin(i*17.23)*13,z=Math.cos(i*9.67)*11;if(Math.a
 // Garden paths and border flowers, using real model geometry.
 for(let i=0;i<15;i++){let x=-9+i*1.28;box(.62,.055,.54,0xdad1b8,x,.035,5.05);for(let j=0;j<2;j++){let z=6.65+j*.30;nature(['flower_yellowA','flower_redA','flower_purpleA'][(i+j)%3],x,z,1.15,0,i*.63);}}
 for(let i=0;i<24;i++){let x=-12+(i%12)*2.15,z=i<12?-11.6:12.1;nature('plant_bushDetailed',x,z,.95+(i%3)*.25,0,i*1.2);if(i%3===0)nature('rock_smallA',x+.4,z-.2,1.2,0,i);}
-function spot(d){let list=s.dogs.filter(x=>special(x)===special(d)),i=list.findIndex(x=>x.id===d.id);if(special(d))return {x:3.2+(i%3)*3.3,z:7.8+Math.floor(i/3)*1.9,rx:.68,rz:.35,key:"garden"+i};return {x:-6+(i%3)*6,z:1.3+(i>=3?.65:0),rx:1.55,rz:.65,key:-6+(i%3)*6}}
-const bowls=new Map();for(let x of [-6,0,6]){let bed=box(1.15,.16,.72,0xab8267,x-1.55,.09,.1);ball(.37,0xe5bca0,x-1.55,.22,.1,scene,1.3,.38,.8);for(let k of [0,1]){let b=mesh(new T.CylinderGeometry(.25,.19,.12,20),k?0xa8b9b8:0x8d7151,x+1.45+k*.55,.075,2.18);let content=mesh(new T.CylinderGeometry(.20,.20,.012,20),k?0x6baec5:0xb98548,b.position.x,.14,b.position.z);content.visible=false;let group=new T.Group();group.position.copy(content.position);scene.add(group);if(!k){for(let j=0;j<14;j++)ball(.045,0x91623b,Math.cos(j*2.4)*(.05+j*.007),.025,Math.sin(j*2.4)*(.05+j*.007),group,1,.65,1)}group.visible=false;bowls.set(x+':'+k,{content,group})}}
+function spot(d){return PawsShelter.home(s,d)}
+const bowls=new Map();function kennelStation(x,dz=0,key=x){let bed=box(1.15,.16,.72,0xab8267,x-1.55,.09,.1+dz);ball(.37,0xe5bca0,x-1.55,.22,.1+dz,scene,1.3,.38,.8);for(let k of [0,1]){let b=mesh(new T.CylinderGeometry(.25,.19,.12,20),k?0xa8b9b8:0x8d7151,x+1.45+k*.55,.075,2.18+dz);let content=mesh(new T.CylinderGeometry(.20,.20,.012,20),k?0x6baec5:0xb98548,b.position.x,.14,b.position.z);content.visible=false;let group=new T.Group();group.position.copy(content.position);scene.add(group);if(!k){for(let j=0;j<14;j++)ball(.045,0x91623b,Math.cos(j*2.4)*(.05+j*.007),.025,Math.sin(j*2.4)*(.05+j*.007),group,1,.65,1)}group.visible=false;bowls.set(key+':'+k,{content,group})}}for(let x of [-6,0,6])kennelStation(x);
 // Small garden details, instanced grass and flowers (low draw-call cost).
 const dummy=new T.Object3D();let blades=new T.InstancedMesh(new T.ConeGeometry(.032,.16,3),mat(0x526d42),600);let count=0;for(let i=0;i<1100&&count<600;i++){let x=Math.sin(i*91.7)*14,z=Math.cos(i*27.1)*12;if(Math.abs(x)<10&&z>3.7&&z<6.4||Math.abs(x)<1.6&&z<3.7&&z>-7||obstacles.some(o=>x>o[0]&&x<o[1]&&z>o[2]&&z<o[3]))continue;dummy.position.set(x,.095,z);dummy.rotation.set(.12*Math.sin(i),i,.15*Math.cos(i));dummy.scale.set(1,.55+(i%7)*.12,1);dummy.updateMatrix();blades.setMatrixAt(count++,dummy.matrix)}blades.count=count;blades.receiveShadow=true;scene.add(blades);
 function sign(text,x,z,y=1.65){let c=document.createElement('canvas');c.width=512;c.height=128;let p=c.getContext('2d');p.fillStyle='#f4e4c5';p.fillRect(0,0,512,128);p.strokeStyle='#916b4a';p.lineWidth=12;p.strokeRect(6,6,500,116);p.fillStyle='#345644';p.font='bold 42px system-ui';p.textAlign='center';p.textBaseline='middle';p.fillText(tr(text),256,64,480);let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let m=new T.Mesh(new T.PlaneGeometry(2.7,.675),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));m.position.set(x,y,z);scene.add(m);return m}
 const heroSign=sign('PAWS OF HOPE',-6,-4.16,2.12);const clinicSign=sign('WETERYNARZ',6,-4.12,2.12);sign('OGRÓD OPIEKI',6.5,6.4,1.45);for(let x of [5.15,7.85])box(.10,1.4,.10,0x805e43,x,.7,6.4);sign('DOM NA ZAWSZE',6.5,10.85,2.02);
 // Forever Home: open-front covered cottages, accessible paved garden and individual care stations.
 textured(box(10.3,.045,4.6,0xd6c29a,6.5,.022,8.8),dirt);for(let x of [3.2,6.5,9.8]){let z=10.85;textured(box(2.65,1.45,.13,0xbc986f,x,.73,z+.44),wood,0xd9c2a0);for(let yy=.18;yy<1.45;yy+=.18)box(2.65,.025,.035,0x947755,x,yy,z+.36);box(.68,.54,.065,0xe5d5b7,x,.96,z+.33);box(.57,.43,.07,0x85adb5,x,.96,z+.29);box(.045,.43,.04,0xe5d5b7,x,.96,z+.24);box(.57,.045,.04,0xe5d5b7,x,.96,z+.24);for(let a of [-1,1]){box(.12,1.45,.9,0xd2ae80,x+a*1.26,.73,z); }cottageRoof(x,z,2.65,.90,1.48,0x658977);box(2.60,.09,.84,0xc2a580,x,.05,z);for(let q of [-1,1]){box(.10,1.49,.10,0xf0e1c4,x+q*1.25,.75,z-.46);}box(2.7,.08,.12,0x789574,x,1.42,z-.49);}
-for(let i=0;i<6;i++){let x=3.2+(i%3)*3.3,z=7.8+Math.floor(i/3)*1.9;box(1.18,.12,.64,0x719880,x-.69,.10,z+.51);ball(.34,0xe6d5b8,x-.69,.20,z+.51,scene,1.5,.33,.8);let ramp=box(.45,.065,.50,0xc5ab85,x-.69,.07,z+.03);ramp.rotation.x=-.10;for(let k of [0,1]){let bx=x+.72+k*.40,bz=z-.35;let bowl=mesh(new T.CylinderGeometry(.21,.17,.10,12),k?0x80a9b0:0xa48a65,bx,.07,bz);let content=mesh(new T.CylinderGeometry(.17,.17,.012,12),k?0x6baec5:0xb98548,bx,.125,bz);content.visible=false;let group=new T.Group();group.position.copy(content.position);scene.add(group);group.visible=false;bowls.set('garden'+i+':'+k,{content,group});}}
+function gardenStation(i,x,z){box(1.18,.12,.64,0x719880,x-.69,.10,z+.51);ball(.34,0xe6d5b8,x-.69,.20,z+.51,scene,1.5,.33,.8);let ramp=box(.45,.065,.50,0xc5ab85,x-.69,.07,z+.03);ramp.rotation.x=-.10;for(let k of [0,1]){let bx=x+.72+k*.40,bz=z-.35;let bowl=mesh(new T.CylinderGeometry(.21,.17,.10,12),k?0x80a9b0:0xa48a65,bx,.07,bz);let content=mesh(new T.CylinderGeometry(.17,.17,.012,12),k?0x6baec5:0xb98548,bx,.125,bz);content.visible=false;let group=new T.Group();group.position.copy(content.position);scene.add(group);group.visible=false;bowls.set('garden'+i+':'+k,{content,group});}}for(let i=0;i<6;i++)gardenStation(i,3.2+(i%3)*3.3,7.8+Math.floor(i/3)*1.9);
 for(let i=0;i<7;i++){let x=2+i*1.5;box(.11,.55,.11,0xa58a63,x,.29,11.4);if(i<6)box(1.5,.08,.07,0xc5ad82,x+.75,.32,11.4)}
 // Previous rest corner retained.
 box(1.5,.14,.95,0x8eaa89,7.45,.08,.25);ball(.47,0xe8d9c2,7.45,.24,.25,scene,1.25,.35,.78);let ramp=box(.72,.09,.62,0xc5ab85,7.45,.09,.99);ramp.rotation.x=.14;for(let x of [6.9,8])for(let z of [-.12,.65])box(.08,1.12,.08,0xa17e5c,x,.56,z);box(1.38,.09,1.02,0x8eaa89,7.45,1.12,.26);
@@ -262,6 +262,43 @@ petScooby=()=>{
   const now=performance.now();scooby.bounce=now+900;scooby.action='pet';scooby.until=now+2200;scooby.careTrust=100;
   playerAction={k:'pet',id:-1,until:now+1500};say('Scooby cieszy się Twoją obecnością. ♥');document.dispatchEvent(new Event('paws-scooby'));
 };
+// Optional construction stays outside the baked scenery and collision set.
+function construction(build){
+  const first=scene.children.length,obs=obstacles.length,gate=gates.length;
+  build();
+  const objects=scene.children.slice(first),walls=obstacles.splice(obs),doors=gates.splice(gate);
+  const initial=objects.map(o=>o.visible);
+  let active=false;
+  objects.forEach(o=>o.visible=false);
+  return enabled=>{
+    if(enabled===active)return;
+    active=enabled;
+    objects.forEach((o,i)=>o.visible=enabled&&initial[i]);
+    if(enabled){obstacles.push(...walls);gates.push(...doors);}
+    else {
+      for(const wall of walls){const i=obstacles.indexOf(wall);if(i>=0)obstacles.splice(i,1);}
+      for(const door of doors){const i=gates.indexOf(door);if(i>=0)gates.splice(i,1);}
+    }
+    r.shadowMap.needsUpdate=true;
+  };
+}
+const expansion=construction(()=>{
+  fence(0,-6,5.4,5.5);house(0,-7.6,2,1.6,1.25,0xd7b082);
+  kennelStation(0,-6.8,'north');
+  sign('4',0,-3.22,1.52).scale.set(.38,.75,1);
+  for(let i=6;i<8;i++){
+    const x=-3+(i-6)*2.75,z=9.4;
+    box(2.5,.045,2.0,0xd6c29a,x,.023,z);
+    gardenStation(i,x,z);
+  }
+});
+function syncConstruction(){
+  const built=PawsShelter.has(s,'expansion');
+  expansion(built);
+  document.documentElement.dataset.kennelExpansion=built?'built':'unbuilt';
+}
+document.addEventListener('update',syncConstruction);
+syncConstruction();
 let ring=mesh(new T.RingGeometry(.56,.73,32),0xffe184,0,.06,0);ring.material.side=T.DoubleSide;ring.rotation.x=-Math.PI/2;function sync(){for(let [id,m] of models)if(!s.dogs.some(d=>d.id===id&&d.p===m.breed&&!!d.senior===m.senior)){scene.remove(m.g);if(m.rig){m.rig.mixer.stopAllAction();m.rig.mixer.uncacheRoot(m.rig.obj);m.g.remove(m.rig.holder)}m.g.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});models.delete(id)}for(let d of s.dogs)if(!models.has(d.id))models.set(d.id,build(d))}document.addEventListener('update',sync);let playerAction=null;document.addEventListener('care',e=>{let m=models.get(e.detail.id);if(!m)return;let now=performance.now(),k=e.detail.k;m.action=k;m.started=now;m.careTrust=e.detail.trustBefore;m.atBowl=false;m.bowl=null;const bowlCare=k==='feed'||k==='water';m.until=now+(bowlCare?6500:2600);playerAction={k,until:now+1800,id:e.detail.id};if(k==='feed'||k==='water'){let d=s.dogs.find(d=>d.id===e.detail.id),b=d&&bowls.get(spot(d).key+':'+(k==='water'?1:0));if(b){b.content.visible=true;b.group.visible=k==='feed';m.bowl=b;const token=b.careToken=(b.careToken||0)+1;setTimeout(()=>{if(b.careToken===token){b.content.visible=false;b.group.visible=false}},6600)}}else if(visit?.id!==m.g.userData.id)m.bounce=now+700;if(soundOn)chime(k==='water'?440:570,.07)});sync();let start=null,ray=new T.Raycaster();const canvas=r.domElement;canvas.addEventListener('pointerdown',e=>{if(start)return;e.preventDefault();start={x:e.clientX,y:e.clientY,a:targetAngle,id:e.pointerId,dragged:false};try{canvas.setPointerCapture(e.pointerId)}catch{}});canvas.addEventListener('pointermove',e=>{if(start&&e.pointerId===start.id){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>7)start.dragged=true;if(start.dragged){e.preventDefault();targetAngle=start.a-(e.clientX-start.x)*.005}}});for(let ev of ['pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(start?.id===e.pointerId)start=null});canvas.addEventListener('pointerup',e=>{if(!start||start.id!==e.pointerId)return;if(!start.dragged&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<8){let b=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),cam);let hit=ray.intersectObjects([...models.values()].map(m=>m.g),true).find(hit=>{let obj=hit.object;while(obj){if(!obj.visible)return false;obj=obj.parent}return true});if(hit){let id=hit.object.userData.id;select(id);if(canCare(id)){E('panel').hidden=false;E('dogCard').scrollIntoView({block:'start'})}else say('Podejdź do wybranego psa.')} }start=null});E('left').onclick=()=>{targetAngle-=.35};E('right').onclick=()=>{targetAngle+=.35};E('zoom').onclick=()=>{targetDist=targetDist===15?8:targetDist===8?4.7:targetDist===4.7?23:15};E('resetView').onclick=()=>{resetInput();angle=targetAngle=-Math.PI/4;dist=targetDist=15;follow.copy(player.position);view();say('Widok kamery przywrócony.')};E('hint').textContent=tr('Joystick: chodzenie · przeciągnij świat: obrót kamery');
 canCare=id=>{let m=models.get(id);return !!m&&Math.hypot(m.g.position.x-player.position.x,m.g.position.z-player.position.z)<2.25};let nearest=null;let soundOn=false, audio=null;function chime(freq,duration){if(!audio||audio.state!=='running')return;let osc=audio.createOscillator(),g=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,audio.currentTime);osc.frequency.exponentialRampToValueAtTime(freq*1.22,audio.currentTime+duration);g.gain.setValueAtTime(.001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.035,audio.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);osc.connect(g);g.connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration+.01)}let birds=0;E('sound').onclick=async()=>{try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(!soundOn){await audio.resume();soundOn=true;chime(1100,.15)}else{soundOn=false;await audio.suspend()}E('sound').textContent=soundOn?'🔊':'🔇'}catch{say('Dźwięk jest niedostępny.')}};let evening=false,lightMode=0;try{lightMode=Math.max(0,Math.min(2,Number(localStorage.getItem('paws-light-mode'))||0));}catch{}
 let weatherMode=0;try{weatherMode=Math.max(0,Math.min(2,Number(localStorage.getItem('paws-weather-mode'))||0));}catch{}

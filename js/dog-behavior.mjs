@@ -18,23 +18,25 @@ export function activityLabel(activity,lang) {
   const label=ACTIVITY[activity];
   return label?label[lang==='pl'?0:1]:'';
 }
+const garden=home=>typeof home.key==='string'&&home.kind!=='kennel';
+const offset=home=>home.offsetZ??0;
 export function homeBounds(home) {
-  return typeof home.key==='string'
+  return garden(home)
     ? {minX:home.x-1.20,maxX:home.x+1.20,minZ:home.z-.80,maxZ:home.z+.80}
-    : {minX:home.x-2.15,maxX:home.x+2.15,minZ:.38,maxZ:2.86};
+    : {minX:home.x-2.15,maxX:home.x+2.15,minZ:.38+offset(home),maxZ:2.86+offset(home)};
 }
 export function clampPoint(p,b) {
   return point(clamp(p.x,b.minX,b.maxX),clamp(p.z,b.minZ,b.maxZ));
 }
 export function homeIdentity(home) {return [home.key,home.x,home.z].join(':');}
 function bed(home) {
-  return typeof home.key==='string'?point(home.x-.57,home.z+.36):point(home.x-1.56,.42);
+  return garden(home)?point(home.x-.57,home.z+.36):point(home.x-1.56,.42+offset(home));
 }
 function bowl(home,kind) {
   const water=kind==='water';
-  return typeof home.key==='string'
+  return garden(home)
     ? point(home.x+.72+(water?.40:0),home.z-.35-.30)
-    : point(home.x+1.45+(water?.55:0),2.18-.48);
+    : point(home.x+1.45+(water?.55:0),2.18-.48+offset(home));
 }
 function greetingTrust(d) {
   return [65,56,82,61,58][trait(d)]??65;
@@ -74,8 +76,8 @@ export function decideDog(d,ctx) {
   }
   let target=position,speed=.8,rest=0,duration=2.8+b*1.6,look=null;
   const heading=(seq*2.399963+d.id*1.8);
-  const roam=(radius=.75)=>point(home.x+Math.cos(heading)*(typeof home.key==='string'?home.rx:1.55)*radius,
-                               home.z+Math.sin(heading)*(typeof home.key==='string'?home.rz:.83)*radius);
+  const roam=(radius=.75)=>point(home.x+Math.cos(heading)*(garden(home)?home.rx:1.55)*radius,
+                               home.z+Math.sin(heading)*(garden(home)?home.rz:.83)*radius);
   switch(activity){
     case 'quiet':case 'care': speed=0;duration=.5;break;
     case 'water':case 'food':target=bowl(home,activity); speed=.85;duration=2.3;look=point(target.x,target.z+.5);break;
