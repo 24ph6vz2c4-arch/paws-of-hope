@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.profile == 'webkit-mobile' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     timeout-minutes: 12
     strategy:
       fail-fast: false
