@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.27 (Safe Haven).** Based on the tested 1.26 cleanup.
+**Development build: 1.28 (Living Dogs).** Based on the tested 1.27 Safe Haven build.
 
 ## Run
 
@@ -21,6 +21,7 @@ Open http://localhost:8000/. The HTML starts the existing game in an iframe. Thr
 | `index.html`, `js/loader.js` | Entry point, loads the game |
 | `game.html`, `css/` | Game UI and presentation, in original stylesheet order |
 | `js/engine.mjs`, `js/art-pass.mjs` | Three.js world, rendering and animations |
+| `js/dog-behavior.mjs` | Resident intentions, local movement bounds, avoidance and activity labels |
 | `js/data/` | Existing embedded world geometry, textures and environment data |
 | `js/gameplay.js`, `js/save.js` | Shelter simulation, local save validation and recovery |
 | `js/bruno-visit.mjs` | Bruno's quiet visit poses |
@@ -48,3 +49,7 @@ Before deploying, follow [the manual test checklist](docs/TESTING.md). See [arch
 ## Save protection (1.27)
 
 The current save remains at `paws-3d-test-v124`. Each changed, valid save first preserves the previous valid state as `.backup`. Recovery tries that backup before legacy keys; an unreadable current save is retained at `.damaged` before replacement, or left untouched if storage refuses the operation. Only one previous automatic backup and one damaged snapshot are retained. The menu supports manual JSON export/import and restoration of the previous backup, with confirmation before replacing progress. A storage error or conflicting tab displays a warning; export before reloading. The save is still local, not cloud-synchronized. Never rely on browser storage alone.
+
+## Living Dogs (1.28)
+
+Resident dogs choose visual routines based on hunger, thirst, health, comfort, personality and trust. Playful dogs move more, curious dogs explore/sniff, shy dogs seek space near the keeper, trusted dogs approach, and compatible dogs in the same kennel sometimes socialize. Low-health and special-care residents rest or move gently. Their activity is visible in the selected dog's card and near-player prompt. Bruno's quiet visit and explicit player care take precedence. No autonomous action changes money, time, stats or saves. The controller uses local obstacle and neighbor avoidance inside the assigned enclosure, not general-purpose pathfinding. All intentions are transient and regenerated on reload/import.

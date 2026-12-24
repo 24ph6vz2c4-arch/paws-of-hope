@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real Chromium regression tests against an isolated local checkout.
+"""Real Chromium / WebKit regression tests against an isolated local checkout.
 No production saves are touched; audio playback is disabled for this test.
 """
 from functools import partial
@@ -41,6 +41,8 @@ def setup(page,base,profile):
     # Static checks separately validate the real audio scripts and asset paths.
     page.route('**/js/audio-assets.js',lambda route:route.fulfill(content_type='application/javascript',body='const audioAssets = {};'))
     page.route('**/js/clinic-audio.js',lambda route:route.fulfill(content_type='application/javascript',body='const clinicAudio = {play(){},stop(){}};'))
+    # Observe the real event already emitted by the 3D scene, not a mocked engine.
+    page.add_init_script("""document.addEventListener('paws-scene',e=>{window.__testPawsScene=e.detail;});""")
     page.set_default_timeout(30000)
     page.goto(base+'/index.html',wait_until='domcontentloaded')
     frame=page.frame_locator('#game')
@@ -63,6 +65,15 @@ def run(browser,base,mobile):
     log(f'[{profile}] PASS language selection and fresh save')
     frame.locator('#continueGame').click()
     expect(frame.locator('#startScreen')).to_be_hidden()
+    initial=save(page)
+    page.wait_for_function("""()=>{
+      const d=document.querySelector('#game')?.contentWindow?.__testPawsScene?.dogs?.find(x=>x.id===1);
+      return d?.activity&&Math.hypot(d.x+6,d.z-1.3)>.12;
+    }""",timeout=45000)
+    live=page.evaluate("()=>document.querySelector('#game').contentWindow.__testPawsScene.dogs")
+    assert len([d for d in live if d['id']>0 and d['activity']])==3,live
+    assert save(page)==initial,'Autonomous visuals altered persisted shelter progress'
+    log(f'[{profile}] PASS live resident decisions and actual movement without changing saved needs or budget')
     frame.locator('#scooby').click()
     expect(frame.locator('#notice')).to_contain_text('Scooby')
     before=frame.locator('#weatherMode').inner_text()
@@ -82,6 +93,7 @@ def run(browser,base,mobile):
     log(f'[{profile}] PASS Scooby interaction, camera, light/weather, screen controls')
     frame.locator('#manage').click()
     expect(frame.locator('#panel')).to_be_visible()
+    expect(frame.locator('#dogActivity')).to_contain_text('Teraz:',timeout=30000)
     frame.locator('#rescue').click()
     data=save(page)
     assert data['money']==235 and data['time']==11 and len(data['dogs'])==4, data
@@ -162,6 +174,25 @@ def run(browser,base,mobile):
         expect(page.frame_locator('#game').locator('#continueGame')).to_be_visible(timeout=90000)
         assert save(page)['adopted']==1 and save(page)['day']==2
         log(f'[{profile}] PASS v117 save migration')
+        # Seed concrete needs using a disposable save and observe the actual 3D controller.
+        state=save(page)
+        thirsty=state['dogs'][0];thirsty.update(water=15,health=90,food=80,trust=65)
+        fragile=state['dogs'][1];fragile.update(health=20,water=80,food=80)
+        page.evaluate("({key,state})=>localStorage.setItem(key,JSON.stringify(state))",{'key':SAVE,'state':state})
+        page.reload(wait_until='domcontentloaded')
+        frame=page.frame_locator('#game')
+        expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+        frame.locator('#continueGame').click()
+        page.wait_for_function("""ids=>{
+          const ds=document.querySelector('#game')?.contentWindow?.__testPawsScene?.dogs;
+          return ds?.find(x=>x.id===ids[0])?.activity==='water' &&
+                 ds?.find(x=>x.id===ids[1])?.activity==='rest';
+        }""",arg=[thirsty['id'],fragile['id']],timeout=60000)
+        frame.locator('#manage').click()
+        frame.locator(f'#dogs button[data-id="{thirsty["id"]}"]').click()
+        expect(frame.locator('#dogActivity')).to_contain_text('Szuka wody',timeout=30000)
+        assert save(page)==state
+        log(f'[{profile}] PASS thirsty dog seeks water, fragile dog rests, live card matches 3D behavior')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

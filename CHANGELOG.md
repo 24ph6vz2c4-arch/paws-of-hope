@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.28 — Living Dogs (development)
+
+- Needs-driven visual intentions, five personality routines, trust-based greetings and retreat, local social behavior.
+- Local avoidance and enclosure boundaries; display current activity in the dog card and near-player prompt.
+- Bowl care animates only at the bowl and has time to reach it. Clear transient behavior on save replacement and rebuild changed breed models.
+- Keep existing saves, costs, care, clinic and Bruno story unchanged.
+- Add unit and browser regression coverage for resident behavior.
+
 ## 1.27 — Safe Haven (development)
 
 - Validated save loading, previous-state backup, damaged-save recovery and legacy migration.
