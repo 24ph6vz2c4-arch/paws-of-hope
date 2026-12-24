@@ -42,7 +42,11 @@ def setup(page,base,profile):
     page.route('**/js/audio-assets.js',lambda route:route.fulfill(content_type='application/javascript',body='const audioAssets = {};'))
     page.route('**/js/clinic-audio.js',lambda route:route.fulfill(content_type='application/javascript',body='const clinicAudio = {play(){},stop(){}};'))
     # Observe the real event already emitted by the 3D scene, not a mocked engine.
-    page.add_init_script("""document.addEventListener('paws-scene',e=>{window.__testPawsScene=e.detail;});""")
+    page.add_init_script("""window.__testFetchSamples=[];document.addEventListener('paws-scene',e=>{
+      window.__testPawsScene=e.detail;
+      const f=e.detail.fetch,d=e.detail.dogs?.find(x=>x.id===-1);
+      if(f&&f.phase!=='idle'&&d){window.__testFetchSamples.push({phase:f.phase,ball:f.ball,dog:{x:d.x,z:d.z}});if(window.__testFetchSamples.length>700)window.__testFetchSamples.shift();}
+    });""")
     page.set_default_timeout(30000)
     page.goto(base+'/index.html',wait_until='domcontentloaded')
     frame=page.frame_locator('#game')
@@ -89,8 +93,37 @@ def run(browser,base,mobile):
         camera=frame.locator('.camera').bounding_box()
         joystick=frame.locator('#joystick').bounding_box()
         assert camera and joystick and camera['y']+camera['height'] <= joystick['y'], (camera,joystick)
-        log(f'[{profile}] PASS camera and joystick touch targets do not overlap')
+        quick=frame.locator('#quick').bounding_box()
+        assert quick and (quick['x']>=joystick['x']+joystick['width'] or quick['y']+quick['height']<=joystick['y']), (quick,joystick)
+        assert camera['y']+camera['height']<=quick['y'], (camera,quick)
+        log(f'[{profile}] PASS camera, quick actions and joystick touch targets do not overlap')
     log(f'[{profile}] PASS Scooby interaction, camera, light/weather, screen controls')
+    # Exercise the real world toy from the new button: cancel once, then complete a throw.
+    fetch=frame.locator('#playBall')
+    expect(fetch).to_be_enabled()
+    before=save(page)
+    fetch.click()
+    expect(fetch).to_have_text('■ Stop')
+    fetch.click()
+    expect(fetch).to_contain_text('Piłka')
+    expect(frame.locator('#notice')).to_contain_text('Zabawa zakończona')
+    page.wait_for_function("()=>document.querySelector('#game').contentWindow.__testPawsScene?.fetch?.phase==='idle'",timeout=30000)
+    page.evaluate("()=>{document.querySelector('#game').contentWindow.__testFetchSamples=[];}")
+    fetch.click()
+    expect(fetch).to_have_text('■ Stop')
+    page.wait_for_function("""()=>{
+      const w=document.querySelector('#game').contentWindow,h=w.__testFetchSamples||[];
+      const phases=new Set(h.map(x=>x.phase));
+      return ['throw','chase','return','celebrate'].every(p=>phases.has(p)) &&
+             h.some(x=>x.phase==='throw'&&x.ball.visible&&x.ball.y>.6) &&
+             h.some(x=>x.phase==='return'&&x.ball.visible) &&
+             w.__testPawsScene?.fetch?.phase==='idle';
+    }""",timeout=120000)
+    expect(fetch).to_contain_text('Piłka')
+    history=page.evaluate("()=>document.querySelector('#game').contentWindow.__testFetchSamples")
+    assert any((x['dog']['x']-history[0]['dog']['x'])**2+(x['dog']['z']-history[0]['dog']['z'])**2>1 for x in history),history
+    assert save(page)==before,'Companion play altered saved shelter progress'
+    log(f'[{profile}] PASS real 3D ball: throw, chase, carry, return, cancellation and unchanged save')
     frame.locator('#manage').click()
     expect(frame.locator('#panel')).to_be_visible()
     expect(frame.locator('#dogActivity')).to_contain_text('Teraz:',timeout=30000)

@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.28 (Living Dogs).** Based on the tested 1.27 Safe Haven build.
+**Development build: 1.29 (Play & Bond).** Based on the tested 1.28 Living Dogs build.
 
 ## Run
 
@@ -22,6 +22,7 @@ Open http://localhost:8000/. The HTML starts the existing game in an iframe. Thr
 | `game.html`, `css/` | Game UI and presentation, in original stylesheet order |
 | `js/engine.mjs`, `js/art-pass.mjs` | Three.js world, rendering and animations |
 | `js/dog-behavior.mjs` | Resident intentions, local movement bounds, avoidance and activity labels |
+| `js/dog-motion.mjs` | Distance-driven gait, reactions, toy trajectory and fetch transitions |
 | `js/data/` | Existing embedded world geometry, textures and environment data |
 | `js/gameplay.js`, `js/save.js` | Shelter simulation, local save validation and recovery |
 | `js/bruno-visit.mjs` | Bruno's quiet visit poses |
@@ -53,3 +54,7 @@ The current save remains at `paws-3d-test-v124`. Each changed, valid save first 
 ## Living Dogs (1.28)
 
 Resident dogs choose visual routines based on hunger, thirst, health, comfort, personality and trust. Playful dogs move more, curious dogs explore/sniff, shy dogs seek space near the keeper, trusted dogs approach, and compatible dogs in the same kennel sometimes socialize. Low-health and special-care residents rest or move gently. Their activity is visible in the selected dog's card and near-player prompt. Bruno's quiet visit and explicit player care take precedence. No autonomous action changes money, time, stats or saves. The controller uses local obstacle and neighbor avoidance inside the assigned enclosure, not general-purpose pathfinding. All intentions are transient and regenerated on reload/import.
+
+## Play & Bond (1.29)
+
+The orange-ball action lets Scooby play fetch in an open area when he is close to the keeper. The ball follows a throw arc, Scooby chases, carries it at his animated muzzle and returns. Stop cancels play; opening the menu/clinic, replacing a save or a failed route also safely cancels it. Fetch is free, optional and transient; it does not change shelter stats. Resident and companion gaits are driven by actual travel with a four-beat walk / diagonal trot blend. Petting, excitement, caution and rest influence the existing rig. Bruno's quiet pose still takes precedence. The new toy is procedural original geometry, not an external 3D asset; fetch uses local steering rather than full navigation/pathfinding.

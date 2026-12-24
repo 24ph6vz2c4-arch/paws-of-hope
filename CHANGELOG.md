@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.29 — Play & Bond (development)
+
+- Optional Scooby fetch interaction with a visible ball, throw arc, chase, muzzle carry, return and cancellation.
+- Distance-driven four-beat walk / diagonal trot blend and smoother joy, caution, rest and petting expressions.
+- Scooby receives a dedicated pet gesture; compact mobile action grid avoids the joystick.
+- Keep shelter economy, save format, clinical care and Bruno quiet visits intact.
+- Unit and actual browser-scene tests for motion and fetch.
+
 ## 1.28 — Living Dogs (development)
 
 - Needs-driven visual intentions, five personality routines, trust-based greetings and retreat, local social behavior.

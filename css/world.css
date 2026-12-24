@@ -22,3 +22,9 @@
 #saveTools .saveButtons{display:grid;gap:6px;margin-top:8px}
 #saveWarning{position:fixed;z-index:90;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,540px);margin:0;padding:8px 12px;border-radius:9px;background:#fff0d6;color:#633b21;font-size:12px;box-shadow:0 2px 9px #0004;pointer-events:none}
 #saveWarning[hidden]{display:none}
+
+/* Companion actions and care/menu buttons remain clear of the joystick. */
+@media (orientation:portrait) and (max-width:500px){
+  #quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(180px,calc(100% - 150px));gap:5px}
+  #quick button{min-height:40px;padding:5px 4px;line-height:1.15}
+}
