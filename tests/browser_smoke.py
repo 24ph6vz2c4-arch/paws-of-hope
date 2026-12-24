@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Real Chromium regression tests against an isolated local checkout.
+No production saves are touched; audio playback is disabled for this test.
+"""
+from functools import partial
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+import json
+import shutil
+import sys
+from playwright.sync_api import sync_playwright, expect
+
+ROOT=Path(__file__).resolve().parents[1]
+SAVE='paws-3d-test-v124'
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        if len(args)>1 and str(args[1])[0] in '45':
+            print('HTTP:',fmt%args,flush=True)
+
+def log(text): print(text, flush=True)
+
+def save(page):
+    return page.evaluate("(key)=>JSON.parse(localStorage.getItem(key))",SAVE)
+
+def check_world(frame):
+    expect(frame.locator('#world canvas')).to_have_count(1,timeout=90000)
+    expect(frame.locator('html')).to_have_attribute('data-hero-assets','3',timeout=90000)
+    expect(frame.locator('html')).to_have_attribute('data-world-assets','2',timeout=90000)
+    expect(frame.locator('html')).to_have_attribute('data-garden-assets','2',timeout=90000)
+
+def setup(page,base,profile):
+    errors=[]; bad=[]
+    page.on('pageerror',lambda err:errors.append(str(err)))
+    page.on('console',lambda msg: log(f'[{profile}] console {msg.type}: {msg.text[:400]}') if msg.type in ('error','warning') else None)
+    page.on('response', lambda res: bad.append(f'{res.status} {res.url}') if res.status>=400 else None)
+    page.on('requestfailed',lambda req: bad.append(f'{req.failure} {req.url}'))
+    # Silence existing soundtrack/effects while exercising all visual/gameplay code.
+    # Static checks separately validate the real audio scripts and asset paths.
+    page.route('**/js/audio-assets.js',lambda route:route.fulfill(content_type='application/javascript',body='const audioAssets = {};'))
+    page.route('**/js/clinic-audio.js',lambda route:route.fulfill(content_type='application/javascript',body='const clinicAudio = {play(){},stop(){}};'))
+    page.set_default_timeout(30000)
+    page.goto(base+'/index.html',wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    check_world(frame)
+    log(f'[{profile}] PASS boot, world/hero/garden GLBs and canvas')
+    return frame,errors,bad
+
+def run(browser,base,mobile):
+    profile='mobile 390x844' if mobile else 'desktop 1280x800'
+    ctx=browser.new_context(viewport={'width':390,'height':844} if mobile else {'width':1280,'height':800},
+                            is_mobile=mobile,has_touch=mobile,device_scale_factor=1,locale='pl-PL')
+    page=ctx.new_page()
+    frame,errors,bad=setup(page,base,profile)
+    assert save(page)['day']==1 and len(save(page)['dogs'])==3
+    frame.locator('#languagePicker').select_option('en')
+    expect(frame.locator('#languagePicker')).to_have_value('en')
+    frame.locator('#languagePicker').select_option('pl')
+    expect(frame.locator('#languagePicker')).to_have_value('pl')
+    log(f'[{profile}] PASS language selection and fresh save')
+    frame.locator('#continueGame').click()
+    expect(frame.locator('#startScreen')).to_be_hidden()
+    frame.locator('#scooby').click()
+    expect(frame.locator('#notice')).to_contain_text('Scooby')
+    before=frame.locator('#weatherMode').inner_text()
+    frame.locator('#weatherMode').click()
+    assert frame.locator('#weatherMode').inner_text()!=before
+    before=frame.locator('#lightMode').inner_text()
+    frame.locator('#lightMode').click()
+    assert frame.locator('#lightMode').inner_text()!=before
+    frame.locator('#left').click()
+    frame.locator('#resetView').click()
+    if mobile: expect(frame.locator('#joystick')).to_be_visible()
+    log(f'[{profile}] PASS Scooby interaction, camera, light/weather, screen controls')
+    frame.locator('#interact').click()
+    expect(frame.locator('#panel')).to_be_visible()
+    frame.locator('#rescue').click()
+    data=save(page)
+    assert data['money']==235 and data['time']==11 and len(data['dogs'])==4, data
+    frame.locator('#brunoIntake').click()
+    data=save(page)
+    assert data['money']==220 and data['time']==10 and len(data['dogs'])==5 and data['bruno']['quietVisits']==0,data
+    expect(frame.locator('#brunoFocus')).to_be_visible()
+    log(f'[{profile}] PASS rescue and Bruno intake / budget/time')
+    frame.locator('#dogs button[data-id="1"]').click()
+    frame.locator('#clinicOpen').click()
+    expect(frame.locator('#clinic124')).to_be_visible()
+    expect(frame.locator('#cScene canvas')).to_have_count(1,timeout=90000)
+    expect(frame.locator('#cSceneStatus')).to_contain_text('Pacjent na stole:',timeout=90000)
+    expect(frame.locator('#cSteps button')).to_have_count(4)
+    expect(frame.locator('#cFinish')).to_be_disabled()
+    for i in range(4): frame.locator('#cSteps button').nth(i).click()
+    expect(frame.locator('#cFinish')).to_be_enabled()
+    frame.locator('#cFinish').click()
+    state=save(page);dog=next(d for d in state['dogs'] if d['id']==1)
+    assert state['money']==195 and state['time']==9 and dog['vet'] and dog['health']==100, state
+    assert len(dog['medicalHistory'])==1 and len(dog['medicalHistory'][0]['checks'])==4
+    expect(frame.locator('#cFinish')).to_be_disabled()
+    frame.locator('#cClose').click()
+    expect(frame.locator('#clinic124')).to_be_hidden()
+    log(f'[{profile}] PASS clinic 3D patient, four exams, history, budget and no duplicate charge')
+    frame.locator('#next').click()
+    state=save(page);assert state['day']==2 and state['time']==12 and state['money']==200,state
+    page.reload(wait_until='domcontentloaded')
+    frame=page.frame_locator('#game')
+    expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+    assert save(page)['day']==2 and len(save(page)['dogs'])==5
+    assert save(page)['dogs'][0]['medicalHistory'][0]['day']==1
+    log(f'[{profile}] PASS day advancement and reload persistence')
+    if not mobile:
+        # Seed test data only to cover adoption and legacy-save migration without
+        # requiring a long play session; app still processes actual UI actions.
+        state=save(page)
+        dog=state['dogs'][0];dog.update(food=100,water=100,clean=100,health=100,trust=100,vet=True,days=2)
+        page.evaluate("({key,state})=>localStorage.setItem(key,JSON.stringify(state))",{'key':SAVE,'state':state})
+        page.reload(wait_until='domcontentloaded')
+        frame=page.frame_locator('#game')
+        expect(frame.locator('#continueGame')).to_be_visible(timeout=90000)
+        frame.locator('#continueGame').click()
+        frame.locator('#interact').click()
+        expect(frame.locator('#adopt')).to_be_enabled()
+        frame.locator('#adopt').click()
+        adopted=save(page)
+        assert adopted['adopted']==1 and len(adopted['dogs'])==4 and not any(d['id']==1 for d in adopted['dogs'])
+        log(f'[{profile}] PASS adoption with eligible saved dog')
+        page.evaluate("({key,state})=>{localStorage.removeItem(key);localStorage.setItem('paws-3d-test-v117',JSON.stringify(state))}",{'key':SAVE,'state':adopted})
+        page.reload(wait_until='domcontentloaded')
+        expect(page.frame_locator('#game').locator('#continueGame')).to_be_visible(timeout=90000)
+        assert save(page)['adopted']==1 and save(page)['day']==2
+        log(f'[{profile}] PASS v117 save migration')
+    # Reload may cancel in-progress model requests: ignore only aborted
+    # requests caused by an explicit navigation, not HTTP/network failures.
+    failures=[b for b in bad if 'ERR_ABORTED' not in b]
+    assert not errors,f'JS exceptions: {errors}'
+    assert not failures,f'Network failures: {failures}'
+    log(f'[{profile}] PASS no uncaught JS errors or HTTP failures')
+    ctx.close()
+
+def main():
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(ROOT)))
+    Thread(target=server.serve_forever,daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            executable=shutil.which('google-chrome') or shutil.which('chromium')
+            kwargs={'executable_path':executable} if executable else {}
+            browser=p.chromium.launch(headless=True,args=['--no-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],**kwargs)
+            for mobile in (False,True): run(browser,f'http://127.0.0.1:{server.server_port}',mobile)
+            browser.close()
+    finally: server.shutdown()
+
+if __name__=='__main__': main()

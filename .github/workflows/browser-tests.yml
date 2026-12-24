@@ -1,0 +1,25 @@
+name: Paws of Hope browser regression
+on:
+  push:
+    branches:
+      - 'test/v1.26-browser'
+permissions:
+  contents: read
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static project checks
+        run: |
+          python3 tests/check_project.py
+          node --test tests/bruno.test.mjs
+      - name: Prepare headless Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          if ! command -v google-chrome && ! command -v chromium; then
+            python3 -m playwright install --with-deps chromium
+          fi
+      - name: Browser regression tests
+        run: python3 -u tests/browser_smoke.py
