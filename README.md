@@ -2,7 +2,7 @@
 
 A free animal shelter simulator helping real animals in need. Zero personal profit.
 
-**Development build: 1.35 (Food Supplies).** Based on 1.34 Daily Care Goals.
+**Development build: 1.36 (Adoption Readiness).** Based on 1.35 Food Supplies.
 
 ## Run
 
@@ -82,3 +82,7 @@ Two optional daily virtual support goals reward hydration and hygiene across all
 ## Food Supplies (1.35)
 
 Purchase five virtual food portions for 30 zł and one time point, up to 30 portions. Feeding consumes one portion instead of the usual 8 zł when in stock. Task estimates account for available portions; no new recurring cost.
+
+## Adoption Readiness (1.36)
+
+The dog card now explains every existing adoption readiness requirement, including the individual comfort and health thresholds for special-care dogs. Existing adoption rules and Bruno’s family-matching story are unchanged.

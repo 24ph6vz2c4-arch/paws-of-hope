@@ -34,10 +34,18 @@
     for(const task of tasks){if(task.action==='feed'&&portions>0)portions--;else total+=baseCost(task.action);}
     return total;
   }
+  function readiness(d){
+    const special=!!(d.senior||d.condition||d.forever);
+    const field=(key,min)=>({key,value:d[key],min,ok:d[key]>=min});
+    return [field('days',1),{key:'vet',value:!!d.vet,min:true,ok:!!d.vet},
+      field('food',70),field('water',60),field('clean',70),field('health',special?65:80),
+      field('trust',75),...(special?[field('comfort',70)]:[])];
+  }
+  const ready=d=>!!d&&readiness(d).every(r=>r.ok);
   function valid(s){
     if(s.foodStock!==undefined&&(!Number.isSafeInteger(s.foodStock)||s.foodStock<0||s.foodStock>30))return false;
     return s.goals===undefined || (!!s.goals&&typeof s.goals==='object'&&!Array.isArray(s.goals)&&
       Object.entries(s.goals).every(([key,day])=>own(goals,key)&&Number.isSafeInteger(day)&&day>=1&&day<=s.day));
   }
-  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost});
+  globalThis.PawsManagement=Object.freeze({goals,goal,claim,valid,stock,canBuyFood,buyFood,actionCost,canPay,payForCare,taskCost,readiness,ready});
 })();

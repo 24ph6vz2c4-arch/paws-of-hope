@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.36 — Adoption Readiness (development)
+
+- Adoption checklist with actual values, thresholds and unmet requirements.
+- One shared readiness predicate for the checklist and adoption action; no eligibility changes.
+- Permanent care remains an equally valid choice.
+
 ## 1.35 — Food Supplies (development)
 
 - Bulk food supplies, 5 portions for 30 virtual zł and one time point, capped at 30.

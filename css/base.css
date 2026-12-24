@@ -25,3 +25,5 @@ button,a,select{touch-action:manipulation}
 #dogFilter{width:100%;margin:5px 0;padding:8px;min-height:44px}#dogs button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:52px;text-align:left}#dogs button small{font-size:.77em;font-weight:600;opacity:.92}#dogs button .roster-urgent{font-weight:800}#dogs button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:1px}
 
 .daily-goals{border-bottom:1px solid #d9e3d8;padding-bottom:8px;margin-bottom:8px}.goal-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.goal-row button{min-height:44px;min-width:76px}
+
+#adoptionPlan{margin:10px 0;padding:8px;border:1px solid #d5e0d4;border-radius:8px}#adoptionPlan summary{font-weight:700;cursor:pointer;min-height:32px}#adoptionChecklist{padding-inline-start:18px;margin:6px 0}#adoptionChecklist li{margin:4px 0}#adoptionChecklist li[data-met="false"]{font-weight:700;color:#9b552e}

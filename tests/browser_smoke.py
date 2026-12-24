@@ -364,6 +364,18 @@ def run(browser,base,mobile):
     assert stock_save['foodStock']==5 and stock_save['money']==before_stock['money']-30
     assert stock_save['time']==before_stock['time']-1
     log(f'[{profile}] PASS bulk food purchase, stock pricing and persisted quantity')
+    # The checklist and existing adoption eligibility use the same thresholds.
+    state=save(page)
+    frame.locator(f'#dogs button[data-id="{state["dogs"][0]["id"]}"]').click()
+    expect(frame.locator('#adoptionSummary')).to_contain_text('niegotowy')
+    frame.locator('#adoptionSummary').click()
+    expect(frame.locator('#adoptionChecklist [data-requirement="water"]')).to_have_attribute('data-met','false')
+    expect(frame.locator('#adopt')).to_be_disabled()
+    frame.locator(f'#dogs button[data-id="{state["dogs"][2]["id"]}"]').click()
+    expect(frame.locator('#adoptionSummary')).to_contain_text('Gotowy')
+    expect(frame.locator('#adopt')).to_be_enabled()
+    assert save(page)==state
+    log(f'[{profile}] PASS adoption eligibility checklist and individual care thresholds')
     # Reload may cancel in-progress model requests: ignore only aborted
     # requests caused by an explicit navigation, not HTTP/network failures.
     failures=[b for b in bad if 'ERR_ABORTED' not in b and 'Load request cancelled' not in b and 'Frame load interrupted' not in b]

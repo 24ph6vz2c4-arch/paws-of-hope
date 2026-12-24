@@ -26,3 +26,12 @@ test('feeding consumes stock before money; task estimates allocate stock only on
  assert.equal(M.payForCare(s,'feed',8),true);assert.equal(M.payForCare(s,'feed',8),false);assert.equal(s.money,1);
  assert.equal(M.canPay({...s,money:-5},'water',0),true);
 });
+
+test('adoption threshold is identical to established readiness rules',()=>{
+ const d={days:1,vet:true,food:70,water:60,clean:70,health:80,trust:75,comfort:30};
+ assert.equal(M.ready(d),true);assert.equal(M.readiness(d).length,7);
+ for(const key of ['days','food','water','clean','health','trust'])assert.equal(M.ready({...d,[key]:d[key]-1}),false,key);
+ assert.equal(M.ready({...d,vet:false}),false);
+ const senior={...d,senior:true,health:65,comfort:70};assert.equal(M.ready(senior),true);
+ assert.equal(M.readiness(senior).length,8);assert.equal(M.ready({...senior,comfort:69}),false);
+});
